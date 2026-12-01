@@ -1,0 +1,152 @@
+\section{Hashing and hash tables}\label{sec:probhashing}
+
+\problem{29}{Sorted chaining without search() and direct destructor (Part 1)}{Medium}
+Implement \cc{SortedChainTable} where each bucket holds a \emph{strictly ascending}
+singly linked list of \cc{ChainNode*} (\cc{MAXB = 11}). Implement \cc{insert(x)} without
+calling \cc{search()}, and implement \cc{\~SortedChainTable()} directly without calling
+\cc{remove()}. Handle negative keys safely.
+\begin{lstlisting}[style=starter]
+class SortedChainTable {
+public:
+    SortedChainTable();
+    ~SortedChainTable();
+    bool insert(int x);
+    bool search(int x);
+    bool remove(int x);
+    int getSize();
+};
+\end{lstlisting}
+\permitted Direct access to \cc{table[0..10]}, \cc{ChainNode*}, and \cc{hashMod}.
+\constraints Zero memory leaks; duplicate keys return \cc{false} without allocation.
+\required $O(1 + \alpha)$ average time; $O(n + m)$ time and $O(1)$ space destructor.
+\begin{tests}
+insert 22, 0, 11, 11 & bucket 0: 0 -> 11 -> 22; second 11 returns false\\
+\end{tests}
+
+\problem{30}{Linear probing with backward-shift deletion (Part 1)}{Hard}
+Implement \cc{ShiftProbeTable} supporting closed-hashing linear probing with
+\emph{zero tombstones}: use only \cc{occ[i]} (\cc{false}/\cc{true}), and on
+\cc{remove(x)}, shift displaced elements backward using cyclic home distance.
+\begin{lstlisting}[style=starter]
+class ShiftProbeTable {
+public:
+    ShiftProbeTable(int c = 13);
+    bool insert(int x);
+    bool search(int x);
+    bool remove(int x);
+    int getSize();
+};
+\end{lstlisting}
+\permitted Direct \cc{keys[]} and \cc{occ[]} array access.
+\constraints Do not use a \cc{DELETED} sentinel; handle wrap-around across index \cc{cap - 1}.
+\required $O(1)$ average time; $O(n)$ worst case.
+\begin{tests}
+cap=7, insert {5,12,6,19,13}, remove(5) & search(12,6,19,13) all succeed\\
+\end{tests}
+
+\problem{31}{Quadratic probing and double hashing}{Medium}
+Implement \cc{QuadDoubleTable(c, r, dbl)} supporting both Quadratic Probing
+(\cc{dbl = false}: $(h_1 + i^2) \bmod c$) and Double Hashing (\cc{dbl = true}:
+$(h_1 + i \cdot (r - (x \bmod r))) \bmod c$), tracking probes in \cc{searchProbes}.
+\begin{lstlisting}[style=starter]
+class QuadDoubleTable {
+public:
+    QuadDoubleTable(int c = 11, int r = 7, bool dbl = false);
+    bool insert(int x);
+    bool search(int x);
+    bool searchProbes(int x, int &probes);
+    bool remove(int x);
+    int getSize();
+};
+\end{lstlisting}
+\permitted Negative-safe modulo arithmetic and 3-state slot tags (\cc{0, 1, 2}).
+\constraints Reuse tombstone slots on insert only after confirming key absence.
+\required $O(1)$ expected probes under bounded load factor.
+\begin{tests}
+colliding keys {10,21,32,43,54,65} mod 11 & double hashing avoids secondary clustering\\
+\end{tests}
+
+\problem{32}{Zero-allocation pointer-transfer rehashing (Part 1)}{Hard}
+Implement \cc{DynamicChainTable} with automatic \cc{rehash()} when $10 \cdot
+(\cc{size} + 1) > 7 \cdot \cc{cap}$ ($\alpha > 0.7$), resizing capacity to
+\cc{nextPrime(2 * cap)}. Transfer existing \cc{ChainNode*} pointers directly into the new
+bucket array without allocating or freeing any \cc{ChainNode} and without calling
+\cc{insert()}.
+\begin{lstlisting}[style=starter]
+class DynamicChainTable {
+public:
+    DynamicChainTable(int initialCap = 5);
+    ~DynamicChainTable();
+    void rehash();
+    bool insert(int x);
+    bool search(int x);
+    bool remove(int x);
+    ChainNode *findNodePtr(int x);
+};
+\end{lstlisting}
+\permitted Direct manipulation of \cc{table}, \cc{ChainNode*}, and \cc{delete[] oldTable}.
+\constraints Pointer addresses of previously inserted nodes must remain identical after
+\cc{rehash()}.
+\required $\Theta(n + m')$ rehash time; zero node allocations during rehash.
+\begin{tests}
+cap=5, insert 10, 15, 20, then 25 & rehash to cap=11; findNodePtr(10) unchanged\\
+\end{tests}
+
+\problem{33}{DualHashTable: two tables in one shared array (Part 1)}{Hard}
+Implement \cc{DualHashTable} hosting two independent hash tables (\cc{tableIndex} $1$ or
+$2$) inside one shared array of capacity $\cc{CAP} = 127$. Both tables may store identical
+integers independently, and either table may grow past $\cc{CAP} / 2$ whenever
+$\cc{size1} + \cc{size2} < \cc{CAP}$.
+\begin{lstlisting}[style=starter]
+class DualHashTable {
+public:
+    DualHashTable();
+    bool insert(int tableIndex, int data);
+    bool search(int tableIndex, int data);
+    bool remove(int tableIndex, int data);
+    int getSize(int tableIndex);
+};
+\end{lstlisting}
+\permitted Shared flat arrays \cc{keys[]}, \cc{owner[]}, and \cc{state[]}.
+\constraints Removing \cc{x} from table~1 must not affect \cc{x} in table~2.
+\required $O(1)$ average time per operation.
+\begin{tests}
+insert 100 keys in table 1 + 27 in table 2 & all 127 fit; independent erase\\
+\end{tests}
+
+\problem{34}{Keep strictly unique queue and Capitol first-unique stream (Part 2 ADT)}{Medium}
+Using only \cc{HashMap} and \cc{queue}, implement:
+(i)~\cc{keepStrictlyUnique(queue<int> \&q)}, dropping all occurrences of any duplicated
+value while preserving FIFO order of unique elements; and
+(ii)~\cc{firstUniqueStream(string stream)}, returning after each character the earliest
+non-repeating character seen so far (or \cc{'\#'} if none exists).
+\begin{lstlisting}[style=starter]
+void keepStrictlyUnique(queue<int> &q);
+string firstUniqueStream(string stream);
+\end{lstlisting}
+\permitted Public \cc{HashMap} and \cc{queue} operations only.
+\constraints Do not use \cc{std::unordered\_map} or auxiliary arrays indexed by ASCII if
+using \cc{HashMap}.
+\required $O(n)$ average time for both functions.
+\begin{tests}
+q = [4, 2, 7, 2, 4, 9, 5, 4] & [7, 9, 5]\\
+stream = "aabcbd" & "a\#bbcc"\\
+\end{tests}
+
+\problem{35}{Pair sum, subarray sum $k$, subset, and missing range (Part 2 ADT)}{Medium}
+Using only \cc{ChainingHashTable} and \cc{HashMap} ADTs, implement \cc{hasPairSum},
+\cc{subarraySumEqualsK}, \cc{isSubsetADT}, and \cc{countMissingInRange}.
+\begin{lstlisting}[style=starter]
+bool hasPairSum(int a[], int n, int target);
+int subarraySumEqualsK(int a[], int n, int k);
+bool isSubsetADT(int a[], int n, int b[], int m);
+int countMissingInRange(int arr[], int n, int low, int high);
+\end{lstlisting}
+\permitted Public \cc{ChainingHashTable} and \cc{HashMap} operations only.
+\constraints Handle negative values and duplicate entries cleanly.
+\required $O(n)$ average for pair/subarray; $O(n + m)$ for subset; $O(n + (\text{high}-\text{low}))$
+for missing range.
+\begin{tests}
+sa=[1,2,3,-2,2], k=3 & 4 subarrays: [1,2], [3], [2,3,-2], [3,-2,2]\\
+arr=[10,12,11,15,11,-3], [10,15] & 2 missing (13, 14)\\
+\end{tests}

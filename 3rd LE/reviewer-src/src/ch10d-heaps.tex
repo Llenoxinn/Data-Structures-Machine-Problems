@@ -1,0 +1,153 @@
+\section{Binary heaps and priority queues}\label{sec:probheaps}
+
+\problem{22}{Heap validation: array (MP 13) and pointer tree}{Easy}
+Implement \cc{isMinHeapArr(int a[], int n)} for a 0-indexed array (MP~13), and
+\cc{isBinaryTreeMinHeap(BTNode *root)} verifying \emph{both} structural completeness
+(no gaps in BFS level order) and min-heap ordering.
+\begin{lstlisting}[style=starter]
+bool isMinHeapArr(int a[], int n);
+bool isBinaryTreeMinHeap(BTNode *root);
+\end{lstlisting}
+\permitted Array indexing and \cc{queue<BTNode*>}.
+\constraints $0 \le n \le 10^4$.
+\required $\Theta(n)$ time for both functions; $O(1)$ extra space for \cc{isMinHeapArr}.
+\begin{tests}
+{[5,10,8,15,20,9]} & true\\
+{[5,14,8,11,20,9]} & false\\
+tree 5(\_, 10) & false (violates completeness)\\
+\end{tests}
+
+\problem{23}{Unique-key Min-Heap and Floyd buildHeap (Part 1)}{Medium}
+Implement \cc{UniqueMinHeap} (\cc{items[1..size]}) supporting
+\cc{insertNoDuplicates(int x)} (return \cc{false} without inserting if \cc{x} already
+exists or heap is full) and \cc{floydBuildMinHeap(int arr[], int n)} without calling
+\cc{insert()}.
+\begin{lstlisting}[style=starter]
+class UniqueMinHeap {
+public:
+    UniqueMinHeap();
+    bool insertNoDuplicates(int x);
+    void floydBuildMinHeap(int arr[], int n);
+    bool isValidMinHeap();
+    int extractMin();
+    int getSize();
+};
+\end{lstlisting}
+\permitted Direct access to 1-indexed \cc{items[]} and \cc{size}.
+\constraints \cc{insertNoDuplicates} uses $O(n)$ worst time and $O(1)$ space;
+\cc{floydBuildMinHeap} is forbidden from calling \cc{insert()} and runs in $\Theta(n)$
+time and $O(1)$ extra space.
+\begin{tests}
+insertNoDuplicates(20, 20, 10) & true, false, true\\
+floydBuildMinHeap([9,5,6,2,3,7,1,4,8], 9) & valid min-heap, extractMin = 1\\
+\end{tests}
+
+\problem{24}{Arbitrary-index deleteAt and changeKey (Part 1)}{Medium}
+Implement \cc{deleteAt(int idx)} and \cc{changeKey(int idx, int newVal)} ($1 \le
+\cc{idx} \le \cc{size}$) in a 1-indexed \cc{FlexibleMinHeap} without calling
+\cc{remove()}, \cc{extractMin()}, or \cc{decreaseKey()}. Handle replacements that must
+percolate \emph{up} as well as those that percolate \emph{down}.
+\begin{lstlisting}[style=starter]
+class FlexibleMinHeap {
+public:
+    FlexibleMinHeap();
+    bool insert(int x);
+    bool deleteAt(int idx);
+    bool changeKey(int idx, int newVal);
+    int getMin();
+    int getSize();
+    bool isValid();
+};
+\end{lstlisting}
+\permitted Iterative percolation loops on \cc{items[1..size]}.
+\constraints Strictly $O(\log n)$ time and $O(1)$ extra space.
+\begin{tests}
+heap [1, 20, 2, 30, 40, 3, 4], deleteAt(4) & 4 moves up past 20; valid = true\\
+\end{tests}
+
+\problem{25}{DualHeap: two heaps in one shared array (Part 1)}{Hard}
+Implement \cc{DualHeap} storing a Min-Heap (\cc{heapIndex == 1}, growing rightward from
+index $0$) and a Max-Heap (\cc{heapIndex == 2}, growing leftward from index $\cc{CAP} -
+1$) inside one shared array \cc{items[CAP]} ($\cc{CAP} = 256$). Do \emph{not} split the
+array into two fixed \cc{CAP / 2} halves.
+\begin{lstlisting}[style=starter]
+class DualHeap {
+private:
+    static const int CAP = 256;
+    int items[CAP];
+    int size1, size2;
+public:
+    DualHeap();
+    bool insert(int heapIndex, int data);
+    int extract(int heapIndex);
+    int getSize(int heapIndex);
+};
+\end{lstlisting}
+\permitted Direct indexing into \cc{items[]}; map 1-based logical index $k$ cleanly.
+\constraints Either heap may grow beyond $\cc{CAP} / 2$ whenever $\cc{size1} +
+\cc{size2} < \cc{CAP}$.
+\required $O(\log n)$ time and $O(1)$ space per operation.
+\begin{tests}
+200 inserts in heap 1 + 56 in heap 2 & all 256 succeed; extract(1)=101, extract(2)=55\\
+\end{tests}
+
+\problem{26}{In-place Heapsort and $O(n)$ Min-to-Max heap conversion}{Easy}
+Implement 0-indexed in-place \cc{heapSortAscending}, \cc{heapSortDescending}, and
+\cc{convertMinToMaxHeap} converting a valid Min-Heap array into a valid Max-Heap in
+linear time.
+\begin{lstlisting}[style=starter]
+void heapSortAscending(int a[], int n);
+void heapSortDescending(int a[], int n);
+void convertMinToMaxHeap(int a[], int n);
+\end{lstlisting}
+\permitted Array indexing and iterative sift-down helpers only.
+\constraints No auxiliary array.
+\required $O(n \log n)$ for Heapsort; $\Theta(n)$ time and $O(1)$ space for conversion.
+\begin{tests}
+{[4, 10, 3, 5, 1, 8]} & asc: [1,3,4,5,8,10]; desc: [10,8,5,4,3,1]\\
+\end{tests}
+
+\problem{27}{Pure-ADT heap applications (Part 2 ADT)}{Medium}
+Using \emph{only} public \cc{MinHeap} methods (\cc{insert}, \cc{getMin},
+\cc{extractMin}, \cc{isEmpty}, \cc{getSize}), implement:
+(i)~\cc{kthSmallestPreserve(h, k)} restoring \cc{h} before returning;
+(ii)~\cc{removeHeapDuplicates(h)}; and
+(iii)~\cc{minCostConnectRopes(ropes, n)}.
+\begin{lstlisting}[style=starter]
+int kthSmallestPreserve(MinHeap &h, int k);
+void removeHeapDuplicates(MinHeap &h);
+long long minCostConnectRopes(int ropes[], int n);
+\end{lstlisting}
+\permitted Public \cc{MinHeap} ADT operations only. Do \emph{not} touch \cc{items[]} or
+\cc{keyAt()}.
+\constraints Must restore \cc{h} completely in \cc{kthSmallestPreserve}.
+\required $O(k \log n)$ for $k$-th smallest; $O(n \log n)$ for deduplication and ropes.
+\begin{tests}
+h = {9,3,5,3,7,1,9}, k=4 & kth = 5, h.getSize() = 7; dedup leaves {1,3,5,7,9}\\
+ropes = [4, 3, 2, 6] & minCostConnectRopes = 29\\
+\end{tests}
+
+\problem{28}{Sort $k$-sorted array and running median stream (Part 2 ADT)}{Hard}
+Implement \cc{sortNearlySorted(a, n, k)} (each element is at most $k$ positions away from
+its sorted index) using a \cc{MinHeap} sliding window of size $k + 1$, and implement
+\cc{StreamMedian} combining one \cc{MaxHeap} and one \cc{MinHeap} via public ADT calls
+only.
+\begin{lstlisting}[style=starter]
+void sortNearlySorted(int a[], int n, int k);
+
+class StreamMedian {
+public:
+    void addNumber(int x);
+    double getMedian();
+    int count();
+};
+\end{lstlisting}
+\permitted Public \cc{MinHeap} and \cc{MaxHeap} operations only.
+\constraints Rebalance after every \cc{addNumber} so $\cc{lower.size} \in \{\cc{upper.size},
+\cc{upper.size} + 1\}$.
+\required $O(n \log k)$ for \cc{sortNearlySorted}; $O(\log n)$ \cc{addNumber} and
+$O(1)$ \cc{getMedian}.
+\begin{tests}
+{[6,5,3,2,8,10,9], k=3} & [2, 3, 5, 6, 8, 9, 10]\\
+stream [5, 15, 1, 3] & medians: 5.0, 10.0, 5.0, 4.0\\
+\end{tests}
