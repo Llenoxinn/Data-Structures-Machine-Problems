@@ -1,0 +1,50 @@
+\chapter{Instructions and Marking Scheme}\label{ch:instructions}
+
+This part simulates the CMSC~123 Third Long Examination across three complementary
+sections: short conceptual questions, code tracing with exam twists, and coding
+problems divided between internal representation drills and black-box ADT applications.
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{@{}llp{0.55\linewidth}@{}}\toprule
+Section & Chapter & Content\\\midrule
+A.\ Concepts & \ref{ch:concepts} & 45 short written answers: invariants, rotations,
+  heaps, probing, complexity comparisons, and small hand simulations\\
+B.\ Tracing & \ref{ch:tracing} & 25 complete programs whose exact stdout (including
+  spaces and subtle twists) must be determined\\
+C.\ Problem solving & \ref{ch:problems} & 42 coding problems split into Part~1
+  (Implementation under constraints) and Part~2 (Black-Box ADT Applications)\\\bottomrule
+\end{tabular}
+\end{table}
+
+\section{CMSC 123 Part 1 vs.\ Part 2 contract}
+
+\begin{itemize}
+\item \textbf{Part 1 (Implementation):} You write or extend the \emph{internal}
+  mechanics of a Tree, BST, AVL, Splay, Heap, or HashTable class. You \emph{may} access
+  private fields (\cc{root}, \cc{left}, \cc{right}, \cc{parent}, \cc{height},
+  \cc{items[]}, \cc{table[]}), and you \emph{must} obey every helper-function ban
+  (e.g., ``no calling \cc{search()}'' or ``no calling \cc{remove()}'') and $O(1)$
+  extra-space constraint.
+\item \textbf{Part 2 (Black-Box ADT Application):} You solve applied algorithmic
+  problems using \emph{only} the public ADT interface listed in the problem statement.
+  Reaching into private fields or internal node pointers forfeits credit even if the
+  test output matches.
+\item \textbf{Written Part 2C complexity explanations:} Whenever a problem asks for the
+  time complexity under alternative backing implementations (Unsorted List, Sorted
+  Array, Unbalanced BST, AVL, Splay, Linear Probing, LL Chaining, BST Chaining), state
+  (i)~how many times each ADT operation is called, (ii)~the per-call cost (both average
+  and worst case where they differ), and (iii)~their simplified Big-$O$ product.
+\end{itemize}
+
+\section{Sample marking scheme}
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{@{}lr@{}}\toprule
+Criterion & Share\\\midrule
+Correctness on all edge cases (empty, single, full, duplicates, negative keys) & 50\%\\
+Meets required worst-case or amortized time and space bounds & 20\%\\
+Respects abstraction and explicit helper bans & 10\%\\
+Zero dangling pointers, zero memory leaks, and consistent invariants & 10\%\\
+Code clarity and concise complexity annotations & 10\%\\\bottomrule
+\end{tabular}
+\end{table}

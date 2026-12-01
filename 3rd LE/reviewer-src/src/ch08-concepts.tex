@@ -1,0 +1,120 @@
+\chapter{Section A: Concept Questions}\label{ch:concepts}
+
+Answer briefly and precisely. Model answers and worked derivations appear in
+Chapter~\ref{ch:solconcepts}.
+
+\section*{Binary trees and expression trees (Q1--Q9)}
+\begin{questions}
+\item Define \emph{depth} and \emph{height} of a node $v$ in a binary tree. Under the
+  edge-count convention, what are $\mathrm{height}(\text{NULL})$ and the height of a
+  single-node tree?
+\item Prove the range of heights $h$ possible for a binary tree containing $n \ge 1$
+  nodes: $\lfloor \log_2 n \rfloor \le h \le n - 1$.
+\item Prove that in every non-empty \emph{full} (proper) binary tree where each internal
+  node has two children, the number of leaves $L$ equals $I + 1$ ($I$ = internal nodes).
+\item State the preorder, inorder, postorder, and level-order sequences for the lecture
+  tree of Fig.~\ref{fig:lectree}.
+\item Suppose the preorder and postorder traversals of a two-node binary tree are given,
+  but not the inorder traversal. Why do they fail to uniquely determine the tree?
+\item State the tight time and auxiliary space complexity of recursive DFS traversals
+  versus BFS level-order traversal on an $n$-node binary tree of height $h$ and max
+  width $w$.
+\item Draw the expression tree for \cc{(a + b * c) + ((d * e + f) * g)} and give its
+  prefix and postfix strings.
+\item In MP~10 (\cc{suchsymbols.cpp}), why does \cc{build()} pick the \emph{rightmost}
+  lowest-precedence operator instead of the leftmost one? Trace \cc{100/2/5} both ways.
+\item Why does MP~10 evaluate into \cc{long} instead of \cc{double} or 32-bit \cc{int}?
+\end{questions}
+
+\section*{Binary search trees (Q10--Q18)}
+\begin{questions}[resume]
+\item State the BST invariant and explain why an inorder traversal visits keys in sorted
+  order.
+\item List both cases of finding the \emph{inorder successor} of node $n$ using
+  \cc{parent} pointers, and state the analogous rule for \emph{inorder predecessor}.
+\item In MP~11 (\cc{beMyMasterAncestor.cpp}), what does \cc{ancestor(a, a)} return and
+  why?
+\item Describe the three cases of BST \cc{remove(x)}. Why does Case~3 (two children)
+  always reduce to Case~1 or Case~2 after copying the inorder successor?
+\item A student's \cc{remove()} passes traversal tests, yet adding \cc{\~BST()} causes
+  an immediate segmentation fault. Give three distinct pointer mistakes that cause this.
+\item Why does an $O(1)$-space iterative destructor \cc{\~BST()} work without a stack or
+  recursion when nodes have \cc{parent} pointers?
+\item Why can an unbalanced BST perform all queries in $\Theta(n)$ worst-case time? Give
+  an insertion sequence of 7 keys that realizes this worst case.
+\item Compare \cc{insertUnique} (single pass without calling \cc{search()}) against
+  calling \cc{search(x)} followed by \cc{insert(x)}: what improves asymptotically or by
+  constant factors?
+\item How does augmenting every BST node with \cc{subtreeSize} support
+  \cc{kthSmallest(k)} in $O(h)$ time instead of $O(n)$?
+\end{questions}
+
+\section*{AVL trees and splay trees (Q19--Q26)}
+\begin{questions}[resume]
+\item State the AVL balance invariant. Under the lecture convention $\mathrm{bf}(v) =
+  h(v.\mathrm{right}) - h(v.\mathrm{left})$, what values are legal, and which values
+  trigger LL, RR, LR, and RL rotations?
+\item Derive the minimum number of nodes $N(h)$ in an AVL tree of height $h$ for $h = 0,
+  1, 2, 3, 4$, and explain why $h = O(\log n)$ holds in the worst case.
+\item Draw the pointer transfers of \cc{leftRotate(n)} and verify that the inorder
+  sequence $A < n < B < r < C$ is unchanged.
+\item In what order must node heights be updated after a single rotation, and why?
+\item Explain the fundamental structural difference between AVL \cc{insert()} (at most
+  one single or double rotation) and AVL \cc{remove()} (cascading upward rotations).
+\item What happens in a Splay Tree when \cc{access(x)} searches for a key $x$ that is
+  \emph{not} in the tree?
+\item Compare \textbf{Zig-Zig} ($g$ rotated \emph{before} $p$) against naive
+  move-to-root ($x$ rotated past $p$ first). Why does the order matter for amortized
+  complexity?
+\item Trace Splay Tree \cc{join(T1, T2)} and \cc{split(x)}, noting the precondition on
+  \cc{join}.
+\end{questions}
+
+\section*{Binary heaps and heapsort (Q27--Q35)}
+\begin{questions}[resume]
+\item State the two invariants that define a valid binary Min-Heap. Give one tree that
+  satisfies heap-order yet fails completeness.
+\item List all five equivalent structural rules of a Complete Binary Tree from
+  \cc{heapNotes.md}.
+\item Write the parent, left-child, right-child, and last-internal-node index formulas for
+  both 1-indexed (\cc{1..size}) and 0-indexed (\cc{0..n-1}) heaps.
+\item Why does the \emph{hole-shift} optimization outperform three-assignment \cc{swap}
+  inside \cc{heapifyUp} and \cc{heapifyDown}?
+\item Explain why Floyd's bottom-up \cc{buildHeap} takes $O(n)$ time whereas $n$ calls
+  to \cc{insert()} take $O(n \log n)$ worst-case time.
+\item In \cc{deleteAt(i)} on a Min-Heap, give an explicit valid heap where replacing
+  \cc{items[i]} with \cc{items[size]} requires percolating \emph{up} rather than down.
+\item Where can the \emph{second smallest} and the \emph{largest} keys live in a
+  $n$-element Min-Heap ($n \ge 4$)? What is the worst-case time to find the maximum in a
+  Min-Heap?
+\item Why does in-place Heapsort use a \emph{Max-Heap} to sort an array in ascending
+  order and a \emph{Min-Heap} to sort in descending order?
+\item Show how two heaps (\cc{MaxHeap} + \cc{MinHeap}) maintain a running median in
+  $O(\log n)$ per insertion and $O(1)$ per median query.
+\end{questions}
+
+\section*{Hashing and comparative complexity (Q36--Q45)}
+\begin{questions}[resume]
+\item Why is \cc{x \% m} unsafe for negative keys in C/C++, and how does
+  \cc{((x \% m) + m) \% m} fix it?
+\item What does the Birthday Paradox imply for hash collisions even when a hash function
+  is uniformly distributed?
+\item Define load factor $\alpha = n / m$ and contrast its effect on separate chaining
+  versus closed-addressing linear probing (can $\alpha > 1$ in linear probing?).
+\item Distinguish \emph{primary clustering} (linear probing) from \emph{secondary
+  clustering} (quadratic probing), and explain how \emph{double hashing} avoids both.
+\item Why does setting a deleted cell directly to \cc{EMPTY} break linear probing? Contrast
+  \cc{DELETED} tombstones against \emph{backward-shift deletion}.
+\item In backward-shift deletion at hole index $h$ and probe candidate $c$, state the
+  exact cyclic wrap-around condition for moving $k = \cc{keys[c]}$ into slot $h$.
+\item Compare separate chaining with \emph{linked lists} versus \emph{unbalanced BSTs}
+  (\cc{hash.cpp}) versus \emph{AVL trees}: give search time in both the average case and
+  the adversarial worst case.
+\item Why does zero-allocation \cc{rehash()} relink existing \cc{Node*} pointers directly
+  instead of calling \cc{insert()}, and why does it resize to a prime $\ge 2m$?
+\item State the time complexity of finding the $k$ smallest unique elements of an unsorted
+  array of $n$ integers using (a) an Unsorted List, (b) a Sorted Array, (c) an
+  Unbalanced BST, (d) an AVL Tree, and (e) a HashTable + Min-Heap.
+\item Explain how \cc{RandomizedSet} achieves $O(1)$ expected \cc{insert}, \cc{remove},
+  and \cc{getRandom} simultaneously by combining a dynamic array with a \cc{HashMap}.
+\end{questions}
