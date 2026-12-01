@@ -1,0 +1,96 @@
+\chapter{Complexity Summary}\label{app:complexity}
+
+\begin{table}[ht]\centering\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}\toprule
+Structure & Search (Avg / Worst) & Insert (Avg / Worst) & Delete (Avg / Worst) & Main bottleneck\\\midrule
+Unsorted List / Array & $O(n)$ / $O(n)$ & $O(1)$ / $O(1)$ & $O(n)$ / $O(n)$ & Linear scan\\
+Sorted Array / Vector & $O(\log n)$ / $O(\log n)$ & $O(n)$ / $O(n)$ & $O(n)$ / $O(n)$ & Shifting items\\
+Unbalanced BST & $O(\log n)$ / $O(n)$ & $O(\log n)$ / $O(n)$ & $O(\log n)$ / $O(n)$ & Sorted inserts skew to $h=n-1$\\
+AVL Tree & $O(\log n)$ / $O(\log n)$ & $O(\log n)$ / $O(\log n)$ & $O(\log n)$ / $O(\log n)$ & Height + rotations\\
+Splay Tree & $O(\log n)^*$ / $O(n)$ & $O(\log n)^*$ / $O(n)$ & $O(\log n)^*$ / $O(n)$ & Single worst-case op is $O(n)$\\
+Binary Heap & $O(n)$ / $O(n)$ & $O(\log n)$ / $O(\log n)$ & $O(\log n)$ / $O(\log n)$ & Peek root $O(1)$; no BST order\\
+Linear Probing & $O(1)$ / $O(n)$ & $O(1)$ / $O(n)$ & $O(1)$ / $O(n)$ & Primary clustering; $\alpha \le 1$\\
+LL Separate Chaining & $O(1+\alpha)$ / $O(n)$ & $O(1+\alpha)$ / $O(n)$ & $O(1+\alpha)$ / $O(n)$ & Collisions into 1 chain\\
+BST Chaining (\cc{hash.cpp}) & $O(1+\log\alpha)$ / $O(n)$ & $O(1+\log\alpha)$ / $O(n)$ & $O(1+\log\alpha)$ / $O(n)$ & Sorted collisions skew BST\\
+AVL Chaining & $O(1+\log\alpha)$ / $O(\log n)$ & $O(1+\log\alpha)$ / $O(\log n)$ & $O(1+\log\alpha)$ / $O(\log n)$ & Rotation overhead\\\bottomrule
+\end{tabular}}
+\caption{Master time complexity comparison ($^*$ denotes amortized bound).}
+\end{table}
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{@{}lll@{}}\toprule
+Algorithmic task & Time & Extra space\\\midrule
+All 4 binary tree traversals (Pre / In / Post / BFS) & $\Theta(n)$ & $O(h)$ DFS / $O(w)$ BFS\\
+Expression tree build (MP~10) \& postorder eval & $O(L^2)$ / $\Theta(n)$ & $O(h)$\\
+Parent-linked successor / predecessor / ancestor & $O(h)$ & $O(1)$\\
+Floyd bottom-up \cc{buildHeap} & $\Theta(n)$ & $O(1)$\\
+In-place Heapsort & $\Theta(n \log n)$ & $O(1)$\\
+Connect $n$ ropes / sort $k$-sorted array & $O(n \log n)$ / $O(n \log k)$ & $O(n)$ / $O(k)$\\
+Merge $k$ sorted arrays (total $N$ elements) & $O(N \log k)$ & $O(k)$\\
+Two-heap running median (insert / peek) & $O(\log n)$ / $O(1)$ & $O(n)$\\
+Longest consecutive sequence / pair sum / subarray $k$ & $O(n)$ avg & $O(n)$\\
+Zero-allocation pointer-transfer \cc{rehash()} & $\Theta(n + m')$ & $O(m')$ buckets, 0 nodes\\\bottomrule
+\end{tabular}
+\caption{Key algorithm bounds across Trees, Heaps, and Hashing.}
+\end{table}
+
+\para{Frequently needed recurrences and bounds}
+\[\lfloor \log_2 n \rfloor \le h \le n - 1, \qquad L = I + 1 \text{ (full binary tree)},\]
+\[N_{\mathrm{AVL}}(h) = F_{h+3} - 1 \implies h_{\mathrm{AVL}} < 1.44\,\log_2(n + 2), \qquad \sum_{h=1}^{\infty} \frac{h}{2^{h+1}} = 1.\]
+
+\chapter{Pitfall Checklist}\label{app:pitfalls}
+
+\begin{enumerate}[(i)]
+\item \textbf{Height of \cc{NULL}:} $\mathrm{height}(\text{NULL}) = -1$, single node $= 0$.
+\item \textbf{Left-associativity (MP~10):} Scan for the \emph{rightmost} lowest-precedence
+  operator so left terms evaluate first.
+\item \textbf{Pass pointer by address:} Inserting into an empty tree needs \cc{node **}
+  or reference; passing \cc{node *} leaves caller \cc{NULL}.
+\item \textbf{Proper ancestor:} \cc{ancestor(a, a)} is \cc{false}; check \cc{a != b}.
+\item \textbf{Unlink before \cc{delete}:} Always clear the parent's link, update \cc{root}
+  if deleting root, and set \cc{child->parent} in Case~2.
+\item \textbf{Case~3 successor may have a right child:} Unlink and splice
+  \cc{succ->right} cleanly rather than treating \cc{succ} as a leaf.
+\item \textbf{Validate BST with intervals:} Check 64-bit \cc{(lo, hi)} subtree bounds,
+  not just immediate children.
+\item \textbf{Update child height before rotated root:} Compute \cc{n->height} before
+  new root \cc{r->height} or \cc{l->height}.
+\item \textbf{AVL delete cascades:} Never \cc{break} after the first rotation during
+  \cc{remove()}; keep climbing up to \cc{root}.
+\item \textbf{Zig-Zig order in Splay:} Rotate grandparent \cc{g} \emph{before} parent
+  \cc{p}; absent keys splay the last non-null visited node.
+\item \textbf{Heap child bounds:} Always guard \cc{s + 1 <= size} (or \cc{2 * i + 2 < n})
+  before reading the right child.
+\item \textbf{Heap \cc{deleteAt(i)} goes up or down:} Compare replacement leaf with
+  parent \cc{items[i/2]}; percolate \emph{up} if smaller!
+\item \textbf{Max in a Min-Heap:} Lives anywhere in leaves \cc{size/2 + 1 .. size}, not
+  always \cc{items[size]}.
+\item \textbf{Heap duplicate scan:} A heap has no left/right BST order; duplicate check
+  must inspect all \cc{1..size}.
+\item \textbf{Negative C modulo:} Always use \cc{((x \% m) + m) \% m}.
+\item \textbf{Tombstones vs.\ \cc{EMPTY}:} Closed-hashing erase must write \cc{DELETED},
+  not \cc{EMPTY}, or downstream lookups break.
+\item \textbf{Insert past tombstones:} Record first tombstone, but keep probing until
+  \cc{EMPTY} so duplicate keys further down are not re-inserted.
+\item \textbf{Circular backward-shift:} Compare cyclic home distances mod \cc{cap}, not
+  raw array indices.
+\item \textbf{Subarray sum prefix seed:} Initialize \cc{prefixCount.put(0, 1)} before
+  the loop.
+\item \textbf{Part~2 abstraction rule:} Never touch \cc{root}, \cc{items[]}, or
+  \cc{table[]} in Black-Box ADT problems, and always restore non-destructive arguments.
+\end{enumerate}
+
+\chapter{Black-Box ADT Quick Reference}\label{app:adt}
+
+\begin{table}[ht]\centering\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lllll@{}}\toprule
+\cc{BST} / \cc{AVL} (Unique) & \cc{MinHeap} / \cc{MaxHeap} & \cc{HashTable} (Set) & \cc{HashMap} (KV) & \cc{Queue} / \cc{Stack}\\\midrule
+\cc{insert(x)} & \cc{insert(x)} & \cc{insert(x)} & \cc{put(k, v)} & \cc{push(x)}\\
+\cc{remove(x)} & \cc{extractMin()} / \cc{Max()} & \cc{remove(x)} & \cc{remove(k)} & \cc{pop()}\\
+\cc{search(x)} & \cc{getMin()} / \cc{getMax()} & \cc{search(x)} & \cc{get(k)}, \cc{containsKey(k)} & \cc{front()} / \cc{top()}\\
+\cc{minimum()}, \cc{maximum()} & \cc{getSize()}, \cc{isEmpty()} & \cc{getSize()}, \cc{isEmpty()} & \cc{getSize()}, \cc{isEmpty()} & \cc{size()}, \cc{empty()}\\\bottomrule
+\end{tabular}}
+\caption{Standard CMSC~123 public ADT interfaces permitted in Part~2 solutions.}
+\end{table}
