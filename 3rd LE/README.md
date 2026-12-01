@@ -13,6 +13,9 @@ Comprehensive study guide, compiled LaTeX textbook, verified C++17 codebase, and
   - [`04-SUMMARY-hashing-and-collision.md`](study-guides/04-SUMMARY-hashing-and-collision.md)
   - [`05-COMPLEXITY-SHOWDOWN.md`](study-guides/05-COMPLEXITY-SHOWDOWN.md)
   - [`06-MOCK-EXAM-3rd-LE.md`](study-guides/06-MOCK-EXAM-3rd-LE.md) & [`07-MOCK-EXAM-3rd-LE-SOLUTIONS.md`](study-guides/07-MOCK-EXAM-3rd-LE-SOLUTIONS.md)
+- **[`cheatsheets/`](cheatsheets/)** — 8 focused one-page rapid-review sheets covering every exam rule and edge case (`01-binary-trees-cheatsheet.md` through `08-exam-day-checklist.md`).
+- **[`flashcards/`](flashcards/)** — 6 collapsible active-recall Q&A decks (60 total cards across Trees, BST, AVL/Splay, Heaps, Hashing, and Complexity Traps).
+- **[`drills/`](drills/README.md)** — 10 standalone verified C++17 drills (`01-tree-traversals-iter.cpp` through `10-hash-bloom-filter.cpp`: Morris traversal, BST LCA/distance, $d$-ary heap, Huffman cost, Robin Hood hashing, Cuckoo hashing, Bloom filter).
 - **[`reviewer-src/`](reviewer-src/README.md)** — Modular LaTeX source (`src/`), ADT libraries (`code/lib/`), lecture listings (`code/listings/`), live demos (`code/notes/`), tracing programs (`t01`–`t25`), solutions (`p01`–`p42`), captured outputs (`code/out/`), and randomized + leak-checked test suites (`code/test/`).
 
 ## Directory Layout
