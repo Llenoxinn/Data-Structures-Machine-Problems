@@ -1,0 +1,53 @@
+\chapter{Splay Trees}\label{ch:splay}
+
+\section{Self-adjusting BSTs and temporal locality}
+
+Unlike AVL trees, a \emph{splay tree} (Sleator and Tarjan, 1985) stores \textbf{no}
+height or balance-factor metadata. Instead, every \cc{access(x)} moves the accessed node
+(or, if \cc{x} is absent, the \emph{last non-null node visited before reaching \cc{NULL}})
+all the way to the root using BST-preserving rotations called \emph{splaying}. Recently
+accessed keys sit near the root, naturally exploiting temporal locality while
+guaranteeing $O(\log n)$ amortized time per operation.
+
+\section{Zig, Zig-Zig, and Zig-Zag}
+
+Let $x$ be the node being splayed, $p = x.\mathrm{parent}$, and $g = p.\mathrm{parent}$:
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{@{}lll@{}}\toprule
+Case & Structural condition & Rotations performed\\\midrule
+\textbf{Zig} & $p$ is root ($g = \text{NULL}$) & Single rotation at $p$ (right if $x$ is left child, else left)\\
+\textbf{Zig-Zig} & $x$ and $p$ are both left (or both right) children & \textbf{Rotate $g$ first}, then rotate $p$ in the same direction\\
+\textbf{Zig-Zag} & $x$ is right child of left child $p$ (or vice versa) & \textbf{Rotate $p$ first}, then rotate $g$ (identical to AVL LR/RL)\\\bottomrule
+\end{tabular}
+\caption{The three splay steps. Rotating $g$ first in Zig-Zig is essential for the
+$O(\log n)$ amortized bound.}
+\end{table}
+
+\begin{note}{Why Zig-Zig rotates the grandparent first}
+If you instead repeatedly rotated $x$ with its parent $p$ bottom-up (naive
+move-to-root), accessing the deepest leaf of a skewed chain of $n$ keys merely flips
+the chain upside down, leaving height $\Omega(n)$ and costing $\Theta(n)$ per access.
+Rotating $g$ before $p$ halves the depth of every node along the access path, yielding
+$O(\log n)$ amortized complexity across any sequence of $m$ operations.
+\end{note}
+
+\section{Join, Split, Insert, and Remove}
+
+\begin{enumerate}[1.]
+\item \textbf{\cc{join(T1, T2)}} (all keys in $T_1$ $<$ all keys in $T_2$):
+  Splay $\max(T_1)$ to the root of $T_1$; its right child is guaranteed \cc{NULL}, so
+  attach $T_2$ as \cc{T1->right}.
+\item \textbf{\cc{split(x)}}: Call \cc{access(x)} to bring $x$ (or its closest
+  neighbor) to the root, then cut the left or right root link according to
+  $x \le \mathrm{root->item}$.
+\item \textbf{\cc{insert(x)}}: Call \cc{access(x)}; if absent, split the root around $x$
+  into left subtree $< x$ and right subtree $> x$ and make $x$ the new root.
+\item \textbf{\cc{remove(x)}}: Call \cc{access(x)} so $x$ is at the root with subtrees
+  $L$ and $R$, delete the root node, and return \cc{join(L, R)}.
+\end{enumerate}
+
+\listingfile{listings/splay_ops.cpp}{Splay step (zig, zig-zig, zig-zag), join, and split.}
+
+\programfile{notes/splay_demo.cpp}
+\outputfile{splay_demo}
