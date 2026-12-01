@@ -17,7 +17,7 @@ ExprNode *buildWrongLeftmost(string s) {
 }
 
 int main() {
-    const char *tests[2] = {"8-3-2", "100/2/5/5/2*100"};
+    const char *tests[2] = {"8-3-2", "48/6/2"};
     for (int i = 0; i < 2; i++) {
         ExprNode *rightmost = exprBuild(tests[i]);
         ExprNode *leftmost = buildWrongLeftmost(tests[i]);
@@ -29,5 +29,10 @@ int main() {
         exprDestroy(rightmost);
         exprDestroy(leftmost);
     }
+    ExprNode *mp10 = exprBuild("100/2/5/5/2*100");
+    printf("100/2/5/5/2*100 -> post: ");
+    exprPostOrder(mp10);
+    printf("= %ld\n", exprEval(mp10));
+    exprDestroy(mp10);
     return 0;
 }
