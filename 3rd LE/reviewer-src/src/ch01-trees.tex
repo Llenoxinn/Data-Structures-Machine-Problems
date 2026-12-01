@@ -1,0 +1,115 @@
+\chapter{Trees and Expression Trees}\label{ch:trees}
+
+\section{Why trees?}
+
+Sequential data structures force a trade-off between lookup speed and update cost.
+An unsorted array or linked list supports $O(1)$ insertion at one end, yet searching
+takes $\Theta(n)$ time. A sorted array supports $O(\log n)$ binary search, yet
+maintaining sorted order across insertions and deletions shifts up to $n$ items in
+$\Theta(n)$ time. Hierarchical search trees organize keys by branching rather than linear
+adjacency, enabling $O(\log n)$ search, insertion, and deletion simultaneously when kept
+balanced.
+
+\section{General and binary tree terminology}
+
+\begin{definition}[Tree and Binary Tree]
+A \emph{tree} is either empty (\cc{root == NULL}) or consists of a distinguished root
+node $r$ and zero or more disjoint subtrees $T_1, \dots, T_k$ whose roots are children of
+$r$. A \emph{binary tree} restricts each node to at most two children: a left child
+(\cc{left}) and a right child (\cc{right}), either or both of which may be \cc{NULL}.
+\end{definition}
+
+Let $v$ be any node in a tree:
+\begin{itemize}
+\item \textbf{Depth} $\mathrm{depth}(v)$: the number of edges on the unique path from the
+  root down to $v$ ($\mathrm{depth}(\text{root}) = 0$).
+\item \textbf{Height} $\mathrm{height}(v)$: the number of edges on the longest downward
+  path from $v$ to a leaf, with conventions $\mathrm{height}(\text{leaf}) = 0$ and
+  $\mathrm{height}(\text{NULL}) = -1$.
+\item \textbf{Leaf (external node)}: a node with zero children. \textbf{Internal node}: a
+  node with at least one child.
+\end{itemize}
+
+\begin{proposition}[Binary tree height and node bounds]
+In a binary tree of height $h \ge 0$:
+\begin{enumerate}[(i)]
+\item Level $d$ ($0 \le d \le h$) holds at most $2^d$ nodes.
+\item Total nodes $n$ satisfy $h + 1 \le n \le 2^{h+1} - 1$.
+\item Conversely, for $n \ge 1$ nodes, $\lfloor \log_2 n \rfloor \le h \le n - 1$.
+\item In any \emph{full} (proper) binary tree where every internal node has two children,
+  the number of leaves $L$ and internal nodes $I$ satisfy $L = I + 1$.
+\end{enumerate}
+\end{proposition}
+
+\begin{figure}[ht]\centering
+\begin{tikzpicture}[
+  level distance=11mm,
+  sibling distance=28mm,
+  edge from parent/.style={draw,->,>=latex,thin}
+]
+\node[nd] (A) {A}
+  child {node[nd] (D) {D}
+    child[sibling distance=15mm] {node[nd] (H) {H}}
+    child[sibling distance=15mm] {node[nd] (I) {I}
+      child {node[nd] (P) {P}}
+      child[missing] {}
+    }
+  }
+  child {node[nd] (E) {E}
+    child[sibling distance=15mm] {node[nd] (J) {J}
+      child[missing] {}
+      child {node[nd] (Q) {Q}}
+    }
+    child[sibling distance=15mm] {node[nd] (L) {L}}
+  };
+\end{tikzpicture}
+\caption{Standard lecture binary tree (\cc{A..Q}) used for traversal traces.}
+\label{fig:lectree}
+\end{figure}
+
+\section{Tree traversals and the Euler tour}
+
+Walking counterclockwise around the perimeter of a binary tree passes every node three
+times: on its left (first visit), underneath (second visit), and on its right (third
+visit). Recording the node on the corresponding visit produces the three depth-first
+orders, while a FIFO queue produces breadth-first level order:
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{@{}llll@{}}\toprule
+Traversal & Rule & Mechanism & Visit sequence on Fig.~\ref{fig:lectree}\\\midrule
+Preorder & Root, Left, Right & Recursion / Stack & \cc{A D H I P E J Q L}\\
+Inorder & Left, Root, Right & Recursion / Stack & \cc{H D P I A J Q E L}\\
+Postorder & Left, Right, Root & Recursion / Stack & \cc{H P I D Q J L E A}\\
+Level order & Top-to-bottom, L-to-R & Queue (BFS) & \cc{A D E H I J L P Q}\\\bottomrule
+\end{tabular}
+\caption{Complexity of all four traversals: $\Theta(n)$ time; $O(h)$ auxiliary stack
+space for DFS and $O(w) \le O(n)$ queue space for BFS (max width $w$).}
+\end{table}
+
+\section{Expression trees (MP 10)}
+
+An arithmetic \emph{expression tree} places operands at leaves and operators at internal
+nodes. Performing preorder, inorder (with explicit parentheses), and postorder on an
+expression tree yields prefix, infix, and postfix notations respectively, and postorder
+recursion evaluates the expression bottom-up.
+
+\para{Left-associativity trick in MP 10} When parsing an unparenthesized expression string
+containing \cc{+}, \cc{-}, \cc{*}, \cc{/}, the root must be the \emph{lowest-precedence}
+operator that is evaluated \emph{last}. Because \cc{-} and \cc{/} are left-associative
+(e.g.\ \cc{8-3-2 = (8-3)-2 = 3} and \cc{48/6/2 = (48/6)/2 = 4}), scanning from left to
+right and keeping the \emph{rightmost} lowest-precedence operator makes the rightmost
+operator the root, forcing the prefix slice on the left to evaluate first. Scanning for
+the \emph{leftmost} operator reverses associativity and turns \cc{8-3-2} into $8-(3-2)=7$.
+
+\listingfile{listings/bintree_ops.cpp}{MP 10 style expression tree parser, traversals, and evaluator.}
+
+Running \cc{notes/traversal\_demo.cpp} verifies both the lecture tree traversals and the
+MP~10 expression tree parser:
+\programfile{notes/traversal_demo.cpp}
+\outputfile{traversal_demo}
+
+\begin{note}{Exam pitfall}
+Do not confuse $\mathrm{height}(\text{NULL}) = -1$ (edge-count convention, where a
+single root node has height $0$) with node-count height ($1$). All CMSC~123 tree and
+AVL formulas (\cc{height(leaf) = 0}, \cc{height(NULL) = -1}) use edge count.
+\end{note}
