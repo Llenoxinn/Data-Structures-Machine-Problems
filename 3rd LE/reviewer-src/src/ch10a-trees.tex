@@ -1,0 +1,121 @@
+\section{Binary trees and expression trees}\label{sec:probtrees}
+
+\problem{1}{Binary tree structural metrics (recursive and BFS)}{Easy}
+Given a \cc{BTNode*} root (\cc{lib/bintree.h}), compute tree height (\cc{NULL -> -1}),
+total node count, leaf count, and internal node count using recursion, and compute
+height, total count, and leaf count iteratively using a FIFO \cc{queue<BTNode*>}.
+\begin{lstlisting}[style=starter]
+int treeHeightRec(BTNode *r);
+int treeCountRec(BTNode *r);
+int treeLeafCountRec(BTNode *r);
+int treeInternalCountRec(BTNode *r);
+int treeHeightBFS(BTNode *r);
+int treeCountBFS(BTNode *r);
+int treeLeafCountBFS(BTNode *r);
+\end{lstlisting}
+\permitted \cc{BTNode} fields (\cc{item}, \cc{left}, \cc{right}) and \cc{queue<BTNode*>}.
+\constraints $0 \le n \le 10^4$.
+\required $\Theta(n)$ time for every function.
+\begin{tests}
+empty tree & height = -1, count = 0, leaves = 0\\
+complete 7-node tree & height = 2, count = 7, leaves = 4, internal = 3\\
+\end{tests}
+
+\problem{2}{Tree equivalence, symmetry, and inversion}{Easy}
+Implement \cc{isSameTree(a, b)} (identical structure and values), \cc{isSymmetricTree(r)}
+(mirror image of itself), and \cc{invertBinaryTree(r)} (swaps every node's left and
+right subtrees in place and returns \cc{r}).
+\begin{lstlisting}[style=starter]
+bool isSameTree(BTNode *a, BTNode *b);
+bool isSymmetricTree(BTNode *r);
+BTNode *invertBinaryTree(BTNode *r);
+\end{lstlisting}
+\permitted Recursive traversal over \cc{BTNode} pointers.
+\constraints $0 \le n \le 10^4$.
+\required $\Theta(n)$ time; $O(h)$ call-stack space.
+\begin{tests}
+sym = 1(2(3,\_), 2(\_,3)) & isSymmetricTree(sym) = true\\
+a = 7-node complete, b = invert(a) & isSameTree(a, b) = false; invert(b) == a\\
+\end{tests}
+
+\problem{3}{Diameter of a binary tree}{Medium}
+Return the \emph{diameter} of a binary tree: the length (in number of edges) of the
+longest path between any two nodes. The path need not pass through the root.
+\begin{lstlisting}[style=starter]
+int treeDiameter(BTNode *r);
+\end{lstlisting}
+\permitted Bottom-up DFS returning subtree height while updating the best diameter.
+\constraints $0 \le n \le 10^4$; empty or single-node tree has diameter $0$.
+\required $\Theta(n)$ single-pass time (not $O(n^2)$).
+\begin{tests}
+empty tree & 0\\
+7-node complete binary tree & 4\\
+\end{tests}
+
+\problem{4}{Level sums and zigzag level order}{Medium}
+Implement \cc{levelSums(r, out[])} writing the sum of keys at each depth into \cc{out[]}
+and returning the number of levels, and \cc{zigzagLevelOrder(r, out[])} alternating
+left-to-right and right-to-left across levels, returning total items written.
+\begin{lstlisting}[style=starter]
+int levelSums(BTNode *r, long long out[]);
+int zigzagLevelOrder(BTNode *r, int out[]);
+\end{lstlisting}
+\permitted \cc{queue<BTNode*>} and \cc{stack<int>} only.
+\constraints $0 \le n \le 10^4$; node values may require 64-bit sums.
+\required $\Theta(n)$ time and $O(w)$ extra space ($w$ = max level width).
+\begin{tests}
+tree 3(9, 20(15, 7)) & levelSums: [3, 29, 22]; zigzag: [3, 20, 9, 15, 7]\\
+\end{tests}
+
+\problem{5}{Reconstruct binary tree from preorder and inorder}{Medium}
+Given arrays \cc{pre[0..n-1]} and \cc{in[0..n-1]} of $n$ distinct keys, reconstruct the
+unique binary tree using \cc{BTNode}, linking every child's \cc{parent} pointer.
+\begin{lstlisting}[style=starter]
+BTNode *buildFromPreIn(int pre[], int in[], int n);
+\end{lstlisting}
+\permitted Array indexing and \cc{new BTNode(x)}.
+\constraints $0 \le n \le 5000$; all keys distinct.
+\required $O(n^2)$ worst time (or $O(n)$ with index map).
+\begin{tests}
+pre=[3,9,20,15,7], in=[9,3,15,20,7] & root=3, right=20(15,7), parent(15)=20\\
+\end{tests}
+
+\problem{6}{Parenthesis-aware expression tree (MP 10 extended)}{Medium}
+Implement an \cc{ExprTree} class supporting \cc{parse(expr)}, \cc{eval()}, \cc{prefix()},
+and \cc{postfix()}. Unlike basic MP~10, expressions may contain balanced parentheses in
+addition to \cc{+}, \cc{-}, \cc{*}, \cc{/} and multi-digit non-negative integers. Preserve
+left-to-right associativity at every precedence level.
+\begin{lstlisting}[style=starter]
+class ExprTree {
+public:
+    ExprTree();
+    ~ExprTree();
+    void parse(string expr);
+    long eval();
+    string prefix();
+    string postfix();
+};
+\end{lstlisting}
+\permitted \cc{string} operations, recursion, and dynamic \cc{EN} node allocation.
+\constraints Valid expression with no division by zero.
+\required $O(L^2)$ or $O(L)$ build time ($L$ = string length) and $\Theta(\text{nodes})$ eval.
+\begin{tests}
+8+3*4-6/2 & eval = 17, postfix = 8 3 4 * + 6 2 / -\\
+(10+2)*(8-3)/2 & eval = 30\\
+\end{tests}
+
+\problem{7}{Lowest common ancestor and maximum path sum}{Hard}
+Implement \cc{lcaBinaryTree(r, a, b)} returning the lowest common ancestor of \cc{a} and
+\cc{b} (or \cc{NULL} if either key is absent from the tree), and \cc{maxPathSum(r)}
+returning the largest sum along any non-empty simple path in the tree.
+\begin{lstlisting}[style=starter]
+BTNode *lcaBinaryTree(BTNode *r, int a, int b);
+int maxPathSum(BTNode *r);
+\end{lstlisting}
+\permitted Recursive traversal over \cc{BTNode*} (no \cc{parent} shortcut for LCA).
+\constraints $1 \le n \le 10^4$; node values may be negative.
+\required $\Theta(n)$ time and $O(h)$ stack space.
+\begin{tests}
+-10(9, 20(15, 7)) & maxPathSum = 42 (15->20->7); lca(15, 7) = 20\\
+-3(-5, -2) & maxPathSum = -2\\
+\end{tests}

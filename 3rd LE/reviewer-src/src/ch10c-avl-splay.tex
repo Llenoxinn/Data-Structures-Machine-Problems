@@ -1,0 +1,145 @@
+\section{AVL trees and splay trees}\label{sec:probavl}
+
+\problem{15}{Height-balance check and minimum AVL nodes}{Easy}
+Write \cc{isHeightBalanced(BTNode *r)} returning \cc{true} iff $|h(L) - h(R)| \le 1$ at
+every node in a single $\Theta(n)$ bottom-up pass (using $-2$ as an imbalance sentinel),
+and \cc{minAVLNodes(int h)} returning the minimum number of nodes $N(h)$ in an AVL tree
+of height $h \ge 0$.
+\begin{lstlisting}[style=starter]
+bool isHeightBalanced(BTNode *r);
+long long minAVLNodes(int h);
+\end{lstlisting}
+\permitted Bottom-up DFS and iterative DP.
+\constraints $0 \le h \le 75$.
+\required $\Theta(n)$ for \cc{isHeightBalanced}; $\Theta(h)$ time and $O(1)$ space for
+\cc{minAVLNodes}.
+\begin{tests}
+minAVLNodes(0..4) & 1, 2, 4, 7, 12\\
+chain 1->2->3 & isHeightBalanced = false\\
+\end{tests}
+
+\problem{16}{AVL rotations and 4-case rebalancing (Part 1)}{Medium}
+Given \cc{AVLNode} with cached \cc{height} and \cc{parent} (\cc{lib/avl.h}), implement
+\cc{p16RightRotate(y)}, \cc{p16LeftRotate(x)}, and \cc{p16Rebalance(u)} updating heights
+in the correct order and fixing LL, RR, LR, and RL imbalances.
+\begin{lstlisting}[style=starter]
+AVLNode *p16RightRotate(AVLNode *y);
+AVLNode *p16LeftRotate(AVLNode *x);
+AVLNode *p16Rebalance(AVLNode *u);
+\end{lstlisting}
+\permitted Direct manipulation of \cc{AVLNode} links and \cc{height}.
+\constraints Must update child heights before new subtree root height and keep \cc{parent} consistent.
+\required $O(1)$ time and $O(1)$ space.
+\begin{tests}
+LL(30->20->10) & returns root 20 with height 1\\
+RL(10->20->15) & returns root 15 with height 1\\
+\end{tests}
+
+\problem{17}{MP 12 probe-counted AVL and sorted array to balanced BST}{Medium}
+Implement \cc{MP12AVL} with rotation-balanced \cc{insert(int x)} and comparison-counted
+\cc{search(int x, int \&probes)}, plus \cc{sortedArrayToBalancedBST(int a[], int n)}
+converting a sorted array into a minimum-height balanced \cc{BTNode*} tree.
+\begin{lstlisting}[style=starter]
+class MP12AVL {
+public:
+    MP12AVL();
+    ~MP12AVL();
+    void insert(int x);
+    int search(int x, int &probes);
+};
+BTNode *sortedArrayToBalancedBST(int a[], int n);
+\end{lstlisting}
+\permitted Direct \cc{AVLNode} / \cc{BTNode} links.
+\constraints \cc{MP12AVL::\~MP12AVL()} frees all nodes with zero leaks.
+\required $O(\log n)$ insert/search; $\Theta(n)$ for \cc{sortedArrayToBalancedBST}.
+\begin{tests}
+insert {10,20,30,40,50,25,35}, search 25 & found = 1, probes <= 3\\
+sorted [10..50] (7 items) & height = 2, balanced = true\\
+\end{tests}
+
+\problem{18}{Full AVL tree with cascading deletion (Part 1)}{Hard}
+Implement \cc{FullAVL} supporting duplicate-free \cc{insert(x)}, full 3-case
+\cc{remove(x)} with bottom-up rebalancing all the way to \cc{root}, \cc{contains(x)},
+and \cc{isBalancedAVL()} verifying BST ordering, exact heights, parent links, and
+$|\mathrm{bf}| \le 1$.
+\begin{lstlisting}[style=starter]
+class FullAVL {
+public:
+    FullAVL();
+    ~FullAVL();
+    bool insert(int x);
+    bool remove(int x);
+    bool contains(int x);
+    bool isBalancedAVL();
+    int getSize();
+};
+\end{lstlisting}
+\permitted \cc{AVLNode} internals; iterative $O(1)$-space destructor.
+\constraints Must continue rebalancing upward past the first rotation on \cc{remove}.
+\required $O(\log n)$ worst-case \cc{insert}, \cc{remove}, and \cc{contains}.
+\begin{tests}
+12-node Fibonacci AVL, remove(40) & size = 11, height drops 4 -> 3, isBalancedAVL = true\\
+\end{tests}
+
+\problem{19}{Splay tree core: Zig, Zig-Zig, Zig-Zag, and access (Part 1)}{Medium}
+Implement \cc{SplayCore} with \cc{splay(SplayNode *x)} (rotating grandparent first in
+Zig-Zig and parent first in Zig-Zag) and \cc{access(int x)} that splays either the
+matching node or, if \cc{x} is absent, the last non-null visited node to root.
+\begin{lstlisting}[style=starter]
+class SplayCore {
+public:
+    SplayCore();
+    ~SplayCore();
+    void splay(SplayNode *x);
+    bool access(int x);
+    bool insertRawAndSplay(int x);
+    SplayNode *rootPtr();
+};
+\end{lstlisting}
+\permitted Direct \cc{SplayNode} links.
+\constraints Never perform naive move-to-root in Zig-Zig; always rotate $g$ before $p$.
+\required $O(\log n)$ amortized time; $O(1)$ space per splay.
+\begin{tests}
+insert 10..50, access(10), access(35) & access(10)->root=10; access(35)->false, root=30\\
+\end{tests}
+
+\problem{20}{Full Splay tree: split, join, insert, and remove (Part 1)}{Hard}
+Implement \cc{SplayFull} supporting \cc{split(pivot, leftT, rightT)}, \cc{join(rightT)},
+split-based \cc{insert(x)}, and join-based \cc{remove(x)}.
+\begin{lstlisting}[style=starter]
+class SplayFull {
+public:
+    SplayFull();
+    ~SplayFull();
+    bool access(int x);
+    void split(int pivot, SplayFull &leftT, SplayFull &rightT);
+    void join(SplayFull &rightT);
+    bool insert(int x);
+    bool remove(int x);
+    int getSize();
+};
+\end{lstlisting}
+\permitted Direct \cc{SplayNode} manipulation; \cc{split} and \cc{join} transfer ownership cleanly.
+\constraints Zero memory leaks across repeated split/join/remove sequences.
+\required $O(\log n)$ amortized time per operation.
+\begin{tests}
+split(25) on 7-key tree then join & sizes 3 + 4 -> restored size 7\\
+\end{tests}
+
+\problem{21}{Floor, ceiling, and closest value in BST (Part 1 and Part 2 ADT)}{Medium}
+Implement pointer-level \cc{bstFloor(r, target, ok)}, \cc{bstCeil(r, target, ok)}, and
+\cc{bstClosestValue(r, target)} in $O(h)$ time (tie-breaking toward the smaller value).
+Then implement \cc{adtClosestValue(BST \&t, int target)} using only public \cc{BST}
+and \cc{queue<int>} operations while leaving \cc{t} unmodified.
+\begin{lstlisting}[style=starter]
+int bstFloor(BSTNode *r, int target, bool &ok);
+int bstCeil(BSTNode *r, int target, bool &ok);
+int bstClosestValue(BSTNode *r, int target);
+int adtClosestValue(BST &t, int target);
+\end{lstlisting}
+\permitted Part~1 functions use \cc{BSTNode*}; \cc{adtClosestValue} uses public \cc{BST} + \cc{queue}.
+\constraints \cc{t} must remain unchanged after \cc{adtClosestValue}.
+\required $O(h)$ for Part~1 functions; $O(n h)$ for \cc{adtClosestValue}.
+\begin{tests}
+BST {10,20,30}, target=25 & floor=20, ceil=30, closest=20 (tie-break smaller)\\
+\end{tests}
