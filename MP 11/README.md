@@ -51,3 +51,9 @@ Mulan
 20
 15
 ```
+
+## Related 3rd LE Study Materials
+
+- [3rd LE Chapter 2 — Binary Search Trees](../3rd%20LE/reviewer-src/src/ch02-bst.tex)
+- [BST Cheat Sheet](../3rd%20LE/cheatsheets/03-bst-cheatsheet.md) & [BST Flashcards](../3rd%20LE/flashcards/02-bst-flashcards.md)
+- [Lineage & Neighbor Solution (`sol/p10.cpp`)](../3rd%20LE/reviewer-src/code/sol/p10.cpp) & [Edge-Case Trace (`tracing/t08.cpp`)](../3rd%20LE/reviewer-src/code/tracing/t08.cpp)

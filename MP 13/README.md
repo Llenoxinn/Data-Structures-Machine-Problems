@@ -50,3 +50,9 @@ Output:
 ```text
 No
 ```
+
+## Related 3rd LE Study Materials
+
+- [3rd LE Chapter 5 — Binary Heaps & Heapsort](../3rd%20LE/reviewer-src/src/ch05-heaps.tex)
+- [Binary Heaps Cheat Sheet](../3rd%20LE/cheatsheets/06-binary-heaps-cheatsheet.md) & [Heaps Flashcards](../3rd%20LE/flashcards/04-heaps-flashcards.md)
+- [Heap Validator Solution (`sol/p22.cpp`)](../3rd%20LE/reviewer-src/code/sol/p22.cpp) & [MP 13 + UP-Percolate Trace (`tracing/t18.cpp`)](../3rd%20LE/reviewer-src/code/tracing/t18.cpp)
