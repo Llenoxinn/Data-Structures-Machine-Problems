@@ -1,0 +1,92 @@
+\chapter{AVL Trees}\label{ch:avl}
+
+\section{The AVL balance invariant and Fibonacci bound}
+
+\begin{definition}[AVL Tree]
+An \emph{AVL tree} (Adelson-Velskii and Landis) is a BST in which every node $v$
+satisfies the height-balance invariant
+\[|h(v.\mathrm{left}) - h(v.\mathrm{right})| \le 1,\]
+where $h(\text{NULL}) = -1$ and $h(\text{leaf}) = 0$. In the lecture convention
+(MP~12), the balance factor is $\mathrm{bf}(v) = h(v.\mathrm{right}) - h(v.\mathrm{left})
+\in \{-1, 0, +1\}$.
+\end{definition}
+
+\begin{theorem}[Logarithmic height guarantee]
+Let $N(h)$ be the minimum number of nodes in an AVL tree of height $h \ge 0$. Then
+$N(0) = 1$, $N(1) = 2$, and $N(h) = 1 + N(h - 1) + N(h - 2) = F_{h+3} - 1$, which implies
+$h < 1.44\,\log_2(n + 2) = O(\log n)$.
+\end{theorem}
+
+\begin{proof}
+To achieve height $h$ with the fewest nodes, the root has one subtree of height $h - 1$
+and the other of height $h - 2$, giving $N(h) = 1 + N(h - 1) + N(h - 2)$. Solving the
+Fibonacci recurrence yields $N(h) = F_{h+3} - 1 \ge \phi^h$, where $\phi = (1 + \sqrt{5})/2
+\approx 1.618$. Taking $\log_2$ gives $h \le \log_\phi(n + 2) \approx 1.44\,\log_2(n + 2)$.
+\end{proof}
+
+Consequently, \cc{search}, \cc{insert}, and \cc{remove} run in strict $O(\log n)$
+worst-case time regardless of insertion order.
+
+\section{The four imbalance cases and pointer rotations}
+
+After inserting or deleting a node, walk upward from the modified node's parent toward
+the root, updating heights. At the first unbalanced node $n$ ($|\mathrm{bf}(n)| = 2$),
+rebalance using one of four cases:
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{@{}llll@{}}\toprule
+Case & Condition ($\mathrm{bf} = h_R - h_L$) & Fix rotation & Example keys\\\midrule
+\textbf{LL} & $\mathrm{bf}(n) = -2$, $\mathrm{bf}(n.\mathrm{left}) \le 0$ & \cc{rightRotate(n)} & $30 \to 20 \to 10$\\
+\textbf{RR} & $\mathrm{bf}(n) = +2$, $\mathrm{bf}(n.\mathrm{right}) \ge 0$ & \cc{leftRotate(n)} & $10 \to 20 \to 30$\\
+\textbf{LR} & $\mathrm{bf}(n) = -2$, $\mathrm{bf}(n.\mathrm{left}) = +1$ & \cc{leftRotate(n->left)}, \cc{rightRotate(n)} & $10 \to 5 \to 8$\\
+\textbf{RL} & $\mathrm{bf}(n) = +2$, $\mathrm{bf}(n.\mathrm{right}) = -1$ & \cc{rightRotate(n->right)}, \cc{leftRotate(n)} & $10 \to 20 \to 15$\\\bottomrule
+\end{tabular}
+\caption{The four AVL rotations. Always update \cc{n->height} before the new root's height.}
+\end{table}
+
+\begin{figure}[ht]\centering
+\begin{tikzpicture}[scale=0.95]
+% Before: Left-leaning subtree (LL) -> Right Rotate at y
+\node[nd] (y1) at (0,2.2) {$y$};
+\node[nd] (x1) at (-1.0,1.1) {$x$};
+\node[box] (C1) at (1.0,1.1) {$C$};
+\node[box] (A1) at (-1.8,0) {$A$};
+\node[box] (B1) at (-0.2,0) {$B$};
+\draw[ptr] (y1) -- (x1); \draw[ptr] (y1) -- (C1);
+\draw[ptr] (x1) -- (A1); \draw[ptr] (x1) -- (B1);
+
+% Arrows between trees
+\draw[->,>=latex,thick] (2.1,1.3) -- node[above]{\scriptsize \cc{rightRotate(y)}} (4.5,1.3);
+\draw[->,>=latex,thick] (4.5,0.9) -- node[below]{\scriptsize \cc{leftRotate(x)}} (2.1,0.9);
+
+% After: x is new root
+\node[nd] (x2) at (6.6,2.2) {$x$};
+\node[box] (A2) at (5.6,1.1) {$A$};
+\node[nd] (y2) at (7.6,1.1) {$y$};
+\node[box] (B2) at (6.8,0) {$B$};
+\node[box] (C2) at (8.4,0) {$C$};
+\draw[ptr] (x2) -- (A2); \draw[ptr] (x2) -- (y2);
+\draw[ptr] (y2) -- (B2); \draw[ptr] (y2) -- (C2);
+\end{tikzpicture}
+\caption{Single AVL rotations preserve the inorder sequence $A < x < B < y < C$.}
+\label{fig:avlrot}
+\end{figure}
+
+\section{Insertion vs.\ cascading deletion and MP 12}
+
+\begin{note}{Insertion stops after one fix; deletion can cascade}
+On \cc{insert}, a single or double rotation restores the subtree's height to its
+pre-insertion value, so no ancestor higher up can become unbalanced. On \cc{remove}, a
+rotation can \emph{decrease} the rotated subtree's height by $1$, causing an ancestor's
+balance factor to jump to $\pm 2$. Deletion must continue checking and rotating all the
+way up to \cc{root}.
+\end{note}
+
+In MP~12 (\cc{avlTree.cpp}), \cc{search(x)} counts every node comparison from \cc{root}
+until finding \cc{x} or reaching \cc{NULL} and prints \cc{<count> FOUND} or
+\cc{<count> !FOUND}.
+
+\listingfile{listings/avl_ops.cpp}{Parent-linked AVL rotations and 4-case rebalancing.}
+
+\programfile{notes/avl_demo.cpp}
+\outputfile{avl_demo}
