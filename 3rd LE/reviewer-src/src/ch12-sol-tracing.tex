@@ -1,0 +1,146 @@
+\chapter{Solutions to Section B}\label{ch:soltracing}
+
+Each output box shows the exact stdout captured when the corresponding program in
+\cc{code/tracing/} was compiled and executed.
+
+\solution{Tracing}{1}
+\outputfile{t01}
+\emph{Twist:} Under edge counting, an empty tree has height $-1$ and a 1-node tree has
+height $0$. \cc{btInsertLevel} builds a complete tree level by level, setting
+\cc{parent} on nodes 50 (child of 20) and 70 (child of 30).
+
+\solution{Tracing}{2}
+\outputfile{t02}
+Preorder, inorder, and postorder match Fig.~\ref{fig:lectree} encoded as $1\ldots 9$;
+nodes \cc{I(5)} and \cc{J(6)} each have exactly one child (\cc{oneChild=2}).
+
+\solution{Tracing}{3}
+\outputfile{t03}
+\emph{Twist:} Scanning left-to-right for the \emph{first} operator breaks left-associativity:
+\cc{8-3-2} evaluates $8-(3-2)=7$ instead of $(8-3)-2=3$, and \cc{48/6/2} evaluates
+$48/(6/2)=16$ instead of $(48/6)/2=4$.
+
+\solution{Tracing}{4}
+\outputfile{t04}
+\cc{mirrorWalk} prints each node on entry, visits \emph{right} then \emph{left}
+(marking \cc{NULL} as \cc{.}), and prints the node again on exit. \cc{dsum} weights
+keys by depth $d$, and \cc{psmaller} counts nodes strictly greater than their parent
+(\cc{8 > 5} and \cc{7 > 3}).
+
+\solution{Tracing}{5}
+\outputfile{t05}
+\emph{Twist:} Both insertion orders produce the exact same sorted inorder sequence, yet
+sorted insertion skews the tree to height $6$ (\cc{probes(91)=7}, \cc{probes(10)=1}).
+
+\solution{Tracing}{6}
+\outputfile{t06}
+Probe counts equal the number of non-null nodes visited along the search path: $52$
+misses after $50 \to 80 \to 57$ ($3$ probes); $85$ hits at depth $5$ ($6$ probes).
+
+\solution{Tracing}{7}
+\outputfile{t07}
+Removing $84$ (leaf) leaves $91$ as right child of $80$; removing $80$ promotes $91$
+with \cc{R->parent=50}; removing root $50$ (two children) copies inorder successor $55$
+into root and unlinks $55$ from $60$, keeping \cc{91->parent=55}.
+
+\solution{Tracing}{8}
+\outputfile{t08}
+\emph{Twist:} \cc{ancestor(20, 20)} is \cc{0} (proper ancestor only), and extreme nodes
+$35$ (no successor) and $5$ (no predecessor) return \cc{ok=false}.
+
+\solution{Tracing}{9}
+\outputfile{t09}
+\emph{Twist:} \cc{insertBad(BSTNode *r, int x)} takes \cc{r} by value, leaving empty
+\cc{a == NULL} AND failing to attach \cc{7} to \cc{b->left} because \cc{b->left} is
+also copied by value into the recursive call.
+
+\solution{Tracing}{10}
+\outputfile{t10}
+Both RR ($10 \to 20 \to 30$) and LL ($30 \to 20 \to 10$) single-rotate into balanced
+height-1 tree \cc{20(10, 30)}.
+
+\solution{Tracing}{11}
+\outputfile{t11}
+RL ($10 \to 20 \to 15$) promotes $15$ and LR ($10 \to 5 \to 8$) promotes $8$;
+inserting $25$ into $\{20, 10, 40, 30, 50\}$ causes an RL imbalance at root $20$,
+promoting $30$ to become the new tree root.
+
+\solution{Tracing}{12}
+\outputfile{t12}
+Notice root transitions $10 \to 20 \to 40 \to 60$ during the 15 inserts, and deleting
+leaf $80$ triggers \cc{rightRotate(60)}, changing root back to $40$ and height $4 \to 3$.
+
+\solution{Tracing}{13}
+\outputfile{t13}
+\emph{Twist:} Deleting $40$ from the 12-node Fibonacci AVL tree rotates \cc{30} right
+(shrinking the left subtree's height from $2$ to $1$), which immediately cascades upward
+to rotate root \cc{50} left, promoting \cc{80} to root!
+
+\solution{Tracing}{14}
+\outputfile{t14}
+Ascending inserts $10\ldots 50$ build a left-leaning spine rooted at $50$. \cc{access(10)}
+performs two Zig-Zig right rotations from grandparent down; \cc{access(35)} misses and
+splays last visited node $30$ to the root.
+
+\solution{Tracing}{15}
+\outputfile{t15}
+\emph{Twist:} Eight total parent-shifts occur across all 9 insertions without any
+3-assignment swaps; note step 9 lifts \cc{1} through $30 \to 4 \to 2$ to index $1$.
+
+\solution{Tracing}{16}
+\outputfile{t16}
+Writing each extracted minimum into the vacated tail cell produces the descending tail
+\cc{5 4 2 1} in \cc{tail[6..9]} while the active heap shrinks to \cc{[10, 15, 20, 30, 33]}.
+
+\solution{Tracing}{17}
+\outputfile{t17}
+Both use 12 comparisons on these 9 elements, yet Floyd's bottom-up build and top-down
+insertion produce different valid heap arrays (\cc{1 2 6 4 3 7 9 5 8} vs.\
+\cc{1 3 2 4 5 7 6 9 8}).
+
+\solution{Tracing}{18}
+\outputfile{t18}
+\emph{Twist:} Replacing \cc{items[4]=30} with right-branch leaf \cc{4} puts $4 <
+\cc{items[2]}=20$; down-only percolation fails validation (\cc{valid0=0}), while
+percolating \emph{up} yields valid heap \cc{1 4 2 20 40 3}.
+
+\solution{Tracing}{19}
+\outputfile{t19}
+Building a Max-Heap produces ascending \cc{1 3 4 5 8 10} via five swap-and-sift passes;
+Min-Heap produces descending \cc{10 8 5 4 3 1}.
+
+\solution{Tracing}{20}
+\outputfile{t20}
+\emph{Twist:} Raw C++ \cc{-8 \% 11 == -8}, whereas \cc{hashModSafe} gives $3$. Keys
+$12, 25, 38, 13, 0, -1$ mod $13$ demonstrate linear probing wrapping past slot $12$ into
+slots $0, 1, 2, 3, 4$.
+
+\solution{Tracing}{21}
+\outputfile{t21}
+Erasing $12$ (slot $6$) by writing \cc{0 (EMPTY)} severs the probe chain for $19$ (slot
+$0$) and $6$ (slot $1$); keeping a tombstone \cc{2} preserves both lookups and lets
+\cc{insert(26)} reuse slot $6$.
+
+\solution{Tracing}{22}
+\outputfile{t22}
+Removing $5$ (slot $5$) triggers a backward-shift cascade across wrap-around: $12$
+(home $5$) shifts $6 \to 5$, $6$ (home $6$) wraps back $0 \to 6$, $19$ (home $5$)
+shifts $1 \to 0$, and $13$ (home $6$) shifts $2 \to 1$, eliminating every tombstone.
+
+\solution{Tracing}{23}
+\outputfile{t23}
+\emph{Twist:} Keys $10, 21, 32, 43, 54, 65$ all share $h_1 = 10 \pmod{11}$, so Quadratic
+Probing follows the exact same offset sequence $(10 + i^2) \bmod 11$ (\emph{secondary
+clustering}, 21 probes total), whereas Double Hashing varies step $h_2(x)$ by key (11
+probes total).
+
+\solution{Tracing}{24}
+\outputfile{t24}
+Multiples of $11$ ($11, 22, 33, 44, 55$) arrive sorted in bucket $0$, degenerating its
+BST into a height-4 chain requiring $5$ probes to reach $55$.
+
+\solution{Tracing}{25}
+\outputfile{t25}
+Before rehash at cap $5$, multiples of $5$ stack $4$ deep in bucket $0$ (then $6$ deep
+after $8$ keys). Rehashing to prime $11$ spreads keys across distinct buckets (max
+length $1$).
