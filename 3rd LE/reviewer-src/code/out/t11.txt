@@ -1,0 +1,8 @@
+RL root=15 pre: 15(bf=0) 10(bf=0) 20(bf=0) 
+LR root=8 pre: 8(bf=0) 5(bf=0) 10(bf=0) 
+ins 20 -> root=20 h=0
+ins 10 -> root=20 h=1
+ins 40 -> root=20 h=1
+ins 30 -> root=20 h=2
+ins 50 -> root=20 h=2
+ins 25 -> root=30 h=2

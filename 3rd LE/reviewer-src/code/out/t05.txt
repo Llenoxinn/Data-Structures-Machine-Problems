@@ -1,0 +1,4 @@
+bal inorder: 10 25 36 50 80 84 91 
+skw inorder: 10 25 36 50 80 84 91 
+bal h=3 probes(91)=4 probes(10)=3
+skw h=6 probes(91)=7 probes(10)=1

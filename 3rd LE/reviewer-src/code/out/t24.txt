@@ -1,0 +1,2 @@
+bucket 0 height=4 (probes for 55: 5)
+bucket 3 height=1 (probes for 25: 2)

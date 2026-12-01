@@ -1,0 +1,7 @@
+step  1 (ins 10): root -1 -> 10
+step  3 (ins 30): root 10 -> 20
+step  6 (ins 60): root 20 -> 40
+step 11 (ins 51): root 40 -> 60
+before del(80): root=60 h=4
+after  del(80): root=40 h=3
+pre: 40 20 10 11 30 21 31 60 50 41 51 70 61 71 

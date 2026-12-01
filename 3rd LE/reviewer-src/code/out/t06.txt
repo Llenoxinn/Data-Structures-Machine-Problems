@@ -1,0 +1,5 @@
+query(52): found=0 probes=3
+query(85): found=1 probes=6
+query(15): found=1 probes=3
+query(99): found=1 probes=3
+min=15 max=99 height=5

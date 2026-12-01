@@ -1,0 +1,6 @@
+Preorder:    A D H I P E J Q L 
+Inorder:     H D P I A J Q E L 
+Postorder:   H P I D Q J L E A 
+Level order: A D E H I J L P Q 
+Expr 8+3*4-6/2 -> prefix: - + 8 * 3 4 / 6 2 | postfix: 8 3 4 * + 6 2 / - = 17
+Expr 24/4*3 -> prefix: * / 24 4 3 | postfix: 24 4 / 3 * = 18

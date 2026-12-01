@@ -1,0 +1,3 @@
+after erase(12): broken search(19)=-1, broken search(6)=-1
+after erase(12): fixed  search(19)=0, fixed  search(6)=1
+after ins(26) in fixed: search(26)=6

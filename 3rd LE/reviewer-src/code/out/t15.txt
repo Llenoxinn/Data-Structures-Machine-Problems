@@ -1,0 +1,10 @@
+ins 15 (shifts=0): 15 
+ins 30 (shifts=0): 15 30 
+ins  5 (shifts=1): 5 30 15 
+ins  2 (shifts=2): 2 5 15 30 
+ins  4 (shifts=1): 2 4 15 30 5 
+ins 20 (shifts=0): 2 4 15 30 5 20 
+ins 10 (shifts=1): 2 4 10 30 5 20 15 
+ins 33 (shifts=0): 2 4 10 30 5 20 15 33 
+ins  1 (shifts=3): 1 2 10 4 5 20 15 33 30 
+total hole shifts = 8

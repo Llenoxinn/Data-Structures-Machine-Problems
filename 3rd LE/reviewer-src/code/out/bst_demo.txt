@@ -1,0 +1,7 @@
+Initial size=8 height=3 min=10 max=91
+Inorder:     10 25 29 36 50 80 84 91 
+Level order: 50 25 80 10 36 91 29 84 
+search(29): found=1 probes=4
+search(52): found=0 probes=2
+After removes (84, 80, 50): root=55 size=7
+Inorder:     10 25 29 36 55 60 91 

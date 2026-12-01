@@ -1,0 +1,7 @@
+maxHeap: 10 5 8 4 1 3 
+swap end=5: 8 5 3 4 1 10 
+swap end=4: 5 4 3 1 8 10 
+swap end=3: 4 1 3 5 8 10 
+swap end=2: 3 1 4 5 8 10 
+swap end=1: 1 3 4 5 8 10 
+desc:    10 8 5 4 3 1 
