@@ -56,3 +56,9 @@ Output:
 ```text
 3 !FOUND
 ```
+
+## Related 3rd LE Study Materials
+
+- [3rd LE Chapter 3 — AVL Trees](../3rd%20LE/reviewer-src/src/ch03-avl.tex)
+- [AVL Rotations Cheat Sheet](../3rd%20LE/cheatsheets/04-avl-rotations-cheatsheet.md) & [AVL/Splay Flashcards](../3rd%20LE/flashcards/03-avl-splay-flashcards.md)
+- [MP 12 AVL Solution (`sol/p17.cpp`)](../3rd%20LE/reviewer-src/code/sol/p17.cpp) & [Full Cascading Delete (`sol/p18.cpp`)](../3rd%20LE/reviewer-src/code/sol/p18.cpp)
