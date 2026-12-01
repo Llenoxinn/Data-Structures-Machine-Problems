@@ -1,0 +1,65 @@
+\section{AVL trees and splay trees}
+
+\solution{Problem}{15}
+\idea Compute subtree height recursively while bubbling $-2$ up immediately whenever
+$|lh - rh| > 1$. \cc{minAVLNodes(h)} tracks $N(h) = 1 + N(h-1) + N(h-2)$ with two
+rolling variables.
+\listingfile{sol/p15.cpp}{Bottom-up balance check and Fibonacci AVL minimum node count.}
+\complexity $\Theta(n)$ for \cc{isHeightBalanced}; $\Theta(h)$ time and $O(1)$ space
+for \cc{minAVLNodes}.
+\mistakes Checking $|h(L) - h(R)| \le 1$ only at the root instead of every node;
+overflowing 32-bit \cc{int} in \cc{minAVLNodes} for larger $h$.
+
+\solution{Problem}{16}
+\idea Carefully rewire child and \cc{parent} pointers (including parent's \cc{left} or
+\cc{right} pointer if non-null), update the old subtree root's height first, then the
+new root's height. \cc{p16Rebalance} handles LL, LR, RR, and RL in $O(1)$ time.
+\listingfile{sol/p16.cpp}{O(1) AVL single rotations and 4-case rebalancing.}
+\complexity $\Theta(1)$ time and space.
+\mistakes Updating the new root's height before the old root's height; forgetting
+\cc{b->parent} when subtree $B$ transfers between nodes.
+
+\solution{Problem}{17}
+\idea \cc{MP12AVL} walks up after BST insertion until the first $\pm 2$ imbalance,
+applies a single or double rotation, and breaks. \cc{sortedArrayToBalancedBST} picks
+each subarray midpoint as root recursively.
+\listingfile{sol/p17.cpp}{MP 12 probe-counted AVL and sorted-array balanced BST.}
+\complexity $O(\log n)$ AVL insert and search; $\Theta(n)$ sorted array build.
+\mistakes Incrementing search comparison count after returning instead of per visited
+node; leaving \cc{lo + hi} prone to overflow instead of \cc{lo + (hi - lo) / 2}.
+
+\solution{Problem}{18}
+\idea After 3-case BST deletion from \cc{start = z->parent}, climb upward all the way
+to \cc{root} calling \cc{rebalanceUp(cur)} at every ancestor because each rotation can
+shrink subtree height by $1$ and trigger further rotations higher up.
+\listingfile{sol/p18.cpp}{Full AVL deletion with cascading bottom-up rebalancing.}
+\complexity $O(\log n)$ worst-case \cc{insert}, \cc{remove}, and \cc{contains}.
+\mistakes Stopping at the first rotation during \cc{remove()} (breaks on trees like the
+12-node Fibonacci AVL tree in Tracing~13).
+
+\solution{Problem}{19}
+\idea In \cc{splay(x)}, handle Zig ($g = \text{NULL}$), Zig-Zig (rotate $g$ first, then
+$p$), and Zig-Zag (rotate $p$ first, then $g$). On \cc{access(x)}, track \cc{last} so
+absent keys still splay the final visited node to root.
+\listingfile{sol/p19.cpp}{Splay Tree Zig, Zig-Zig, Zig-Zag, and access.}
+\complexity $O(\log n)$ amortized time; $O(1)$ auxiliary space.
+\mistakes Rotating $p$ first during Zig-Zig (destroys the amortized bound).
+
+\solution{Problem}{20}
+\idea \cc{split(pivot, leftT, rightT)} splays \cc{pivot} to root, detaches either the
+left or right subtree, clears child parent links, and recounts sizes cleanly.
+\cc{join(rightT)} splays $\max$ of the left tree to root and attaches \cc{rightT}.
+\listingfile{sol/p20.cpp}{Splay split, join, insert, and remove.}
+\complexity $O(\log n)$ amortized per operation.
+\mistakes Forgetting to clear \cc{parent} pointers on split subtree roots or failing to
+null out donor tree pointers after transferring ownership.
+
+\solution{Problem}{21}
+\idea Walk down the BST once keeping the best candidate seen so far: any key $< \text{target}$
+is a floor candidate (go right for a tighter one), and any key $> \text{target}$ is a
+ceiling candidate (go left). The Part~2 ADT version drains via \cc{minimum()} into a
+restoration queue.
+\listingfile{sol/p21.cpp}{Floor, ceiling, and closest value (Part 1 pointer and Part 2 ADT).}
+\complexity $O(h)$ for pointer-level queries; $O(nh)$ for black-box \cc{adtClosestValue}.
+\mistakes Signed \cc{int} overflow on \cc{item - target} (use \cc{long long} diffs);
+breaking ties toward the larger value instead of the smaller value.

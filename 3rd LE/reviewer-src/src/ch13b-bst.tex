@@ -1,0 +1,66 @@
+\section{Binary search trees}
+
+\solution{Problem}{8}
+\idea \cc{insertUnique} walks down once, immediately returning \cc{false} if
+\cc{x == cur->item}, then attaches the new node and its \cc{parent} pointer. The
+destructor clears \cc{left} and \cc{right} pointers before descending, deleting leaves on
+the ascent via \cc{parent} in $O(1)$ space.
+\listingfile{sol/p08.cpp}{Single-pass unique insert and iterative $O(1)$-space destructor.}
+\complexity $O(h)$ insert; $\Theta(n)$ time and strictly $O(1)$ space destructor.
+\mistakes Calling \cc{search()} inside \cc{insertUnique}; leaving \cc{cur->left}
+non-null before descending so the destructor loops infinitely when returning via \cc{parent}.
+
+\solution{Problem}{9}
+\idea Pass tight 64-bit interval bounds \cc{(lo, hi)} downward: the left child narrows
+to \cc{(lo, r->item)} and the right child narrows to \cc{(r->item, hi)}.
+\listingfile{sol/p09.cpp}{Range-bounded BST validation.}
+\complexity $\Theta(n)$ time and $O(h)$ stack space.
+\mistakes Only checking \cc{r->left->item < r->item} locally (misses deep violations
+such as $8$ inside the right subtree of $10$); overflowing 32-bit \cc{INT\_MIN}/\cc{INT\_MAX}.
+
+\solution{Problem}{10}
+\idea \cc{bstIsAncestor} exits early if \cc{a == b}, searches down to \cc{a}, and
+continues down toward \cc{b}. Successor and predecessor climb \cc{parent} links while
+ascending from the target side.
+\listingfile{sol/p10.cpp}{MP 11 lineage and inorder neighbor queries.}
+\complexity $O(h)$ time and $O(1)$ space per query.
+\mistakes Returning \cc{true} for \cc{ancestor(a, a)}; returning garbage without setting
+\cc{ok = false} when the tree lacks a key or extreme neighbor.
+
+\solution{Problem}{11}
+\idea For two children, replace \cc{z->item} with its inorder successor and redirect
+\cc{z = succ}. Then promote \cc{z}'s single child (if any), updating both
+\cc{child->parent} and \cc{z->parent}'s link (or \cc{*root}), before calling \cc{delete z}.
+\listingfile{sol/p11.cpp}{Segfault-free 3-case parent-linked BST deletion.}
+\complexity $O(h)$ time and $O(1)$ space.
+\mistakes Forgetting \cc{child->parent = z->parent} in Case~2 or deleting \cc{z} without
+updating \cc{*root} when deleting the root node.
+
+\solution{Problem}{12}
+\idea Store \cc{int sz} in each node and invoke \cc{pullUp(p)} after every insert or
+delete splice to refresh ancestor sizes up to root. Then \cc{kthSmallest} and
+\cc{rankOf} branch cleanly in $O(h)$ steps using \cc{nodeSz(cur->left)}.
+\listingfile{sol/p12.cpp}{Order-statistic BST maintaining subtree sizes.}
+\complexity $O(h)$ time for all four operations; $O(1)$ extra space per operation.
+\mistakes Updating \cc{sz} only on the immediate parent rather than pulling up all the
+way to \cc{root} (especially from the deleted Case~3 successor's parent).
+
+\solution{Problem}{13}
+\idea Treating \cc{BST} as a pure black box, repeatedly peek \cc{minimum()}, remove it,
+and buffer it in a \cc{queue<int>}, restoring the tree afterward. For
+\cc{hasSameElements}, compare minima one by one and restore both queues unconditionally
+even when breaking early on a mismatch.
+\listingfile{sol/p13.cpp}{Black-box ADT range extract and equal-set comparison.}
+\complexity $O(n h)$ time ($n$ calls to $O(h)$ \cc{minimum}, \cc{remove}, and
+\cc{insert}); $O(n)$ auxiliary queue space.
+\mistakes Accessing \cc{rootPtr()} (breaks abstraction); forgetting to restore both
+trees before returning \cc{false} on mismatch.
+
+\solution{Problem}{14}
+\idea \cc{DualBST} stores two root pointers and two sizes in parallel arrays indexed by
+\cc{treeIndex - 1}. For \cc{recoverSwappedBST}, a single inorder scan records the first
+and last out-of-order inversion pair and swaps their keys.
+\listingfile{sol/p14.cpp}{DualBST and $O(n)$ swapped-BST recovery.}
+\complexity $O(h)$ for \cc{DualBST} operations; $\Theta(n)$ for \cc{recoverSwappedBST}.
+\mistakes Assuming swapped nodes are adjacent in inorder (when non-adjacent nodes swap,
+two inversions appear and \cc{second} must update on the second inversion).
