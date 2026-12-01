@@ -47,3 +47,10 @@ Output:
 24 4 / 3 * 
 18
 ```
+
+## Related 3rd LE Study Materials
+
+- [3rd LE Chapter 1 — Trees & Expression Trees](../3rd%20LE/reviewer-src/src/ch01-trees.tex)
+- [Expression Tree Cheat Sheet](../3rd%20LE/cheatsheets/02-expression-trees-cheatsheet.md)
+- [Trees & Traversals Study Guide](../3rd%20LE/study-guides/01-SUMMARY-trees-and-traversals.md)
+- [Parenthesized `ExprTree` Solution (`sol/p06.cpp`)](../3rd%20LE/reviewer-src/code/sol/p06.cpp) & [Associativity Trace (`tracing/t03.cpp`)](../3rd%20LE/reviewer-src/code/tracing/t03.cpp)
