@@ -1,0 +1,79 @@
+\section{Integrated cross-ADT problems}
+
+\solution{Problem}{36}
+\idea Reuse the $O(1)$-space parent-pointer iterative destructor across all $11$ BST
+buckets without calling \cc{remove()}. \cc{countRange} prunes subtrees outside
+\cc{[lo, hi]} directly using BST ordering, and \cc{mergeFrom} recursively inserts all
+keys from \cc{other}'s buckets.
+\listingfile{sol/p36.cpp}{Extended BST-chained HashTable with pruning and merge.}
+\complexity $\Theta(n + m)$ destructor; $O(n)$ worst case for \cc{longestBucket};
+$O(m + n_{\text{in\_range}})$ expected for \cc{countRange} when buckets are small.
+\mistakes Traversing both children inside \cc{countRange} when \cc{r->item < lo} or
+\cc{r->item > hi} already eliminates one subtree.
+
+\solution{Problem}{37}
+\idea Tally frequencies in \cc{HashMap} while collecting distinct keys once in \cc{uniq[]}.
+Maintain a size-$k$ Min-Heap ordered by \cc{freq} so only the top $k$ frequent items
+survive, then pop them in reverse order from index $k - 1$ down to $0$.
+\listingfile{sol/p37.cpp}{Top-k frequent elements combining HashMap and size-k Min-Heap.}
+\complexity $O(n + u \log k)$ average time and $O(u)$ space.
+\mistakes Maintaining a Max-Heap of all $u$ keys ($O(u \log u)$) or outputting from root
+to tail without reversing Min-Heap extraction order.
+
+\solution{Problem}{38}
+\idea Push the initial front element of every non-empty row into a size-$k$ Min-Heap.
+Repeatedly pop the smallest tuple, write its value, and push the next element from
+\cc{arrays[top.arrIdx]} in $O(\log k)$ time.
+\listingfile{sol/p38.cpp}{K-way merge of k sorted arrays using a tuple Min-Heap.}
+\complexity $O(N \log k)$ time and $O(k)$ auxiliary space.
+\mistakes Pushing empty rows into the initial heap (out-of-bounds read on
+\cc{arrays[i][0]}).
+
+\solution{Problem}{39}
+\idea Because the tree is already structurally complete, extracting sorted keys via
+\cc{inorder} and writing them back via \cc{preorder} guarantees every node is smaller
+than both descendants ($L$ and $R$ follow root in preorder!). \cc{mergeTwoMaxHeaps}
+concatenates both arrays and runs bottom-up Floyd \cc{siftMax}.
+\listingfile{sol/p39.cpp}{In-place complete BST to Min-Heap and $O(n+m)$ heap merge.}
+\complexity $\Theta(n)$ for BST conversion; $\Theta(n + m)$ for merging two Max-Heaps.
+\mistakes Writing sorted keys back in \emph{level order} rather than preorder (if the
+heap property is needed along tree paths, wait --- in a complete binary tree, both level
+order and preorder keep parents $\le$ children; preorder specifically sets left subtree
+keys $<$ right subtree keys, producing the canonical recursive Min-Heap layout).
+
+\solution{Problem}{40}
+\idea Insert all values into \cc{ChainingHashTable}; only when \cc{a[i] - 1} is absent
+does a key begin a maximal run, so each value is touched at most twice ($O(n)$ total
+steps). Because \cc{BST} stores unique integers, \cc{t.maximum() - t.minimum() ==
+t.getSize() - 1} holds iff no integer is missing in \cc{[min, max]}.
+\listingfile{sol/p40.cpp}{O(n) longest consecutive sequence and O(h) contiguous BST check.}
+\complexity $O(n)$ average for \cc{longestConsecutiveSequence}; $O(h)$ time and $O(1)$
+space for non-destructive \cc{isContiguousRange}.
+\mistakes Starting the inner \cc{while (set.search(cur + 1))} loop for \emph{every}
+array element instead of checking \cc{!set.search(a[i] - 1)} ($O(n^2)$); overflowing
+\cc{int} when computing \cc{maximum() - minimum()}.
+
+\solution{Problem}{41}
+\idea \cc{TrackedMinHeap} updates \cc{totalSum} in $O(1)$ and refreshes \cc{maxVal}
+only when an extracted minimum equals \cc{maxVal} (scanning only the leaves
+\cc{size/2 + 1 .. size}). \cc{MinMaxBag} stores every key in both heaps plus a
+\cc{HashMap} of live multiplicities, lazily discarding exhausted tops in \cc{cleanMin}
+and \cc{cleanMax}.
+\listingfile{sol/p41.cpp}{TrackedMinHeap and lazy-deletion dual-heap MinMaxBag.}
+\complexity $O(\log n)$ insert/pop and $O(1)$ \cc{getSum()} (worst-case $O(n)$ on
+\cc{extractMin} only when the sole maximum is also the minimum); $O(\log n)$ amortized
+for all \cc{MinMaxBag} operations.
+\mistakes Scanning the whole array instead of just leaves in \cc{recomputeMax()}; calling
+\cc{minH.getMin()} in \cc{MinMaxBag} before purging deleted top entries.
+
+\solution{Problem}{42}
+\idea \cc{RandomizedSet} stores active keys densely in \cc{arr[0..sz-1]} and their
+positions in \cc{indexOf}: deleting \cc{val} swaps \cc{arr[sz-1]} into \cc{val}'s slot
+and updates \cc{indexOf}. \cc{LRUCache} links sentinel indices $0$ (head) and $1$ (tail)
+across an array-backed doubly linked list indexed by \cc{slotOfKey}.
+\listingfile{sol/p42.cpp}{O(1) RandomizedSet and sentinel-DLL LRUCache.}
+\complexity $O(1)$ expected time per operation for both classes.
+\mistakes Forgetting to update \cc{indexOf.put(last, idx)} before \cc{indexOf.remove(val)}
+in \cc{RandomizedSet} (breaks when removing the last element itself if order is flipped);
+forgetting to erase the evicted key from \cc{slotOfKey} on capacity overflow in
+\cc{LRUCache}.

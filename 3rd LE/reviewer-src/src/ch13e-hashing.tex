@@ -1,0 +1,73 @@
+\section{Hashing and hash tables}
+
+\solution{Problem}{29}
+\idea Advance \cc{prev} and \cc{cur} through bucket \cc{b = hashMod(x, MAXB)} while
+\cc{cur->data < x}. If \cc{cur != NULL \&\& cur->data == x}, return \cc{false}
+immediately without allocating; otherwise splice the new node in before \cc{cur}.
+The destructor frees every chain directly with \cc{nxt = cur->next}.
+\listingfile{sol/p29.cpp}{Sorted separate chaining without search() and direct destructor.}
+\complexity $O(1 + \alpha)$ average ($O(n)$ worst case); $\Theta(n + m)$ time and
+$O(1)$ space destructor.
+\mistakes Calling \cc{search()} first (violates constraint); using raw \cc{x \% MAXB}
+which breaks on negative keys.
+
+\solution{Problem}{30}
+\idea On removal at index \cc{idx}, scan forward cyclically through occupied cells. For
+each candidate \cc{cur} with home slot \cc{home}, move \cc{keys[cur]} into \cc{hole}
+whenever $(hole - home + cap) \bmod cap < (cur - home + cap) \bmod cap$, advancing
+\cc{hole = cur}, and mark the final \cc{hole} empty.
+\listingfile{sol/p30.cpp}{Linear probing with zero-tombstone backward-shift deletion.}
+\complexity $O(1)$ expected time; $O(n)$ worst case.
+\mistakes Comparing raw indices \cc{hole < cur} instead of modular distances from
+\cc{home}, which breaks whenever the probe cluster wraps past \cc{cap - 1}.
+
+\solution{Problem}{31}
+\idea Compute probe index $(h_1 + i^2) \bmod \cc{cap}$ for quadratic probing and
+$(h_1 + i \cdot h_2) \bmod \cc{cap}$ with $h_2 = R - (h_{\text{safe}}(x, R))$ for
+double hashing. Record the first tombstone seen on insert, continuing to check for an
+existing duplicate until hitting an empty slot.
+\listingfile{sol/p31.cpp}{Quadratic probing and double hashing with probe counter.}
+\complexity $O(1)$ average under $\alpha < 0.7$.
+\mistakes Stopping at the first tombstone during \cc{insert()}, which can insert a
+duplicate key already stored further down the probe sequence.
+
+\solution{Problem}{32}
+\idea Allocate \cc{newTable} of prime size \cc{p32NextPrime(2 * oldCap)}, walk each old
+bucket saving \cc{cur->next}, re-hash \cc{cur->data} modulo \cc{newCap}, and splice the
+exact same \cc{ChainNode*} pointer onto \cc{newTable[b]}. Finally \cc{delete[] oldTable}.
+\listingfile{sol/p32.cpp}{Zero-allocation pointer-transfer rehashing.}
+\complexity $\Theta(n + m')$ time; zero node allocations or deallocations during rehash.
+\mistakes Calling \cc{insert()} inside \cc{rehash()} or creating new \cc{ChainNode}
+copies, which changes node addresses and doubles memory churn.
+
+\solution{Problem}{33}
+\idea Store \cc{keys[]}, \cc{owner[]} ($1$ or $2$), and \cc{state[]} in parallel arrays
+of size $\cc{CAP} = 127$. Differentiating home hashes with \cc{tableIndex * 131} spreads
+identical keys while checking \cc{owner[idx] == tableIndex} keeps both tables
+completely isolated.
+\listingfile{sol/p33.cpp}{DualHashTable sharing one array without fixed CAP/2 split.}
+\complexity $O(1)$ expected time per operation.
+\mistakes Partitioning the array into `[0..CAP/2-1]` and `[CAP/2..CAP-1]` or matching
+\cc{keys[idx] == data} without checking \cc{owner[idx] == tableIndex}.
+
+\solution{Problem}{34}
+\idea Count frequencies in one pass through \cc{q} using \cc{HashMap} while rotating
+elements back into \cc{q}, then rotate once more keeping only keys with \cc{freq == 1}.
+For \cc{firstUniqueStream}, push newly unique chars onto \cc{q} and lazily pop repeated
+front elements while \cc{freq.get(q.front()) > 1}.
+\listingfile{sol/p34.cpp}{Black-box HashMap + Queue stream and deduplication problems.}
+\complexity $O(n)$ average time ($O(n^2)$ worst case under adversarial hash collisions).
+\mistakes Mutating \cc{q.size()} inside the loop bound without saving \cc{n} first;
+failing to pop stale repeats at the queue front using a \cc{while} loop.
+
+\solution{Problem}{35}
+\idea Check complements \cc{target - a[i]} before inserting into \cc{ChainingHashTable}
+for pair sum; accumulate running prefix sums in \cc{HashMap} seeded with \cc{put(0, 1)}
+for subarray sum $k$; check set membership across \cc{low..high} for missing range.
+\listingfile{sol/p35.cpp}{HashTable/HashMap ADT solutions for pairs, subarrays, and sets.}
+\complexity $O(n)$ average for pair/subarray; $O(n + m)$ for subset;
+$O(n + (\text{high} - \text{low}))$ for missing range. (Under Linear Probing vs.\
+LL-Chaining vs.\ BST-Chaining, average stays $O(n)$ while worst-case all-colliding lookup
+degrades to $O(n^2)$ unless buckets use balanced trees.)
+\mistakes Forgetting \cc{prefixCount.put(0, 1)} before the loop in \cc{subarraySumEqualsK}
+(misses subarrays starting at index $0$).
