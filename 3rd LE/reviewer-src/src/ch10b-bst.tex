@@ -1,0 +1,136 @@
+\section{Binary search trees}\label{sec:probbst}
+
+\problem{8}{Single-pass unique insert and $O(1)$-space destructor (Part 1)}{Medium}
+For a parent-linked BST (\cc{BSTNode *root; int size;}), implement
+\cc{insertUnique(int x)} inserting strictly unique keys without calling \cc{search()},
+and implement \cc{\~NoDupBST()} directly without calling \cc{remove()} or using
+recursion or auxiliary containers.
+\begin{lstlisting}[style=starter]
+class NoDupBST {
+private:
+    BSTNode *root;
+    int size;
+public:
+    NoDupBST();
+    ~NoDupBST();
+    bool insertUnique(int x);
+    bool contains(int x);
+    int getSize();
+};
+\end{lstlisting}
+\permitted Direct access to \cc{root}, \cc{left}, \cc{right}, \cc{parent}, \cc{size}.
+\constraints \cc{insertUnique} must run in $O(h)$ time, $O(1)$ space; \cc{\~NoDupBST} must
+run in $\Theta(n)$ time and strictly $O(1)$ extra space with zero memory leaks.
+\begin{tests}
+insertUnique(10, 5, 10, 15) & true, true, false, true; size = 3\\
+\end{tests}
+
+\problem{9}{Validate binary search tree}{Easy}
+Return \cc{true} iff the binary tree rooted at \cc{r} satisfies the strict BST invariant
+($\mathrm{left} < \mathrm{node} < \mathrm{right}$ across \emph{entire} subtrees, not just
+immediate children). Handle extreme \cc{int} values safely.
+\begin{lstlisting}[style=starter]
+bool isValidBST(BSTNode *r);
+\end{lstlisting}
+\permitted Recursive range-bounded traversal using 64-bit bounds.
+\constraints $0 \le n \le 10^4$; node values span full 32-bit \cc{int}.
+\required $\Theta(n)$ time and $O(h)$ stack space.
+\begin{tests}
+10(5, 15(8, \_)) & false (8 is in right subtree of 10)\\
+\end{tests}
+
+\problem{10}{Lineage and inorder neighbors (MP 11 style)}{Medium}
+Given a parent-linked \cc{BSTNode* root}, implement \cc{bstIsAncestor(root, a, b)},
+\cc{bstIsDescendant(root, a, b)}, \cc{bstInorderSuccessor(root, a, ok)}, and
+\cc{bstInorderPredecessor(root, a, ok)}. Set \cc{ok = false} when the key is missing or
+has no successor/predecessor.
+\begin{lstlisting}[style=starter]
+bool bstIsAncestor(BSTNode *root, int a, int b);
+bool bstIsDescendant(BSTNode *root, int a, int b);
+int bstInorderSuccessor(BSTNode *root, int a, bool &ok);
+int bstInorderPredecessor(BSTNode *root, int a, bool &ok);
+\end{lstlisting}
+\permitted Iterative traversal via \cc{left}, \cc{right}, and \cc{parent} pointers.
+\constraints $0 \le n \le 10^4$; unique keys.
+\required $O(h)$ time and $O(1)$ space per query.
+\begin{tests}
+BST {20,10,30,5,15,25,35} & anc(20,15)=true, anc(20,20)=false, succ(35): ok=false\\
+\end{tests}
+
+\problem{11}{Segfault-free 3-case BST deletion (Part 1)}{Medium}
+Implement \cc{safeBstRemove(BSTNode **root, int x)} handling leaf, single-child, and
+two-child nodes cleanly while keeping every \cc{parent} pointer and \cc{*root} valid.
+\begin{lstlisting}[style=starter]
+bool safeBstRemove(BSTNode **root, int x);
+\end{lstlisting}
+\permitted Direct pointer rewiring and \cc{delete}.
+\constraints Zero dangling pointers or memory leaks when tree is later destroyed.
+\required $O(h)$ time and $O(1)$ extra space.
+\begin{tests}
+remove 5 (leaf), 10 (1-child), 20 (root, 2-child) & returns true each time; valid BST\\
+\end{tests}
+
+\problem{12}{Augmented BST with subtreeSize ($O(h)$ rank and $k$-th)}{Hard}
+Design \cc{OrderStatBST} whose nodes store \cc{int sz} (subtree node count). Maintain
+\cc{sz} across \cc{insert(x)} and \cc{remove(x)}, and implement \cc{kthSmallest(k)}
+(1-indexed) and \cc{rankOf(x)} (number of keys $< x$) in $O(h)$ time.
+\begin{lstlisting}[style=starter]
+class OrderStatBST {
+public:
+    OrderStatBST();
+    ~OrderStatBST();
+    bool insert(int x);
+    bool remove(int x);
+    int kthSmallest(int k);   // returns INT_MIN if out of bounds
+    int rankOf(int x);
+    int getSize();
+};
+\end{lstlisting}
+\permitted Augmented node pointers with iterative $O(1)$-space destructor.
+\constraints $0 \le n \le 10^4$.
+\required $O(h)$ time for \cc{insert}, \cc{remove}, \cc{kthSmallest}, and \cc{rankOf}.
+\begin{tests}
+keys {10, 20, 30, 40} & kthSmallest(3) = 30, rankOf(25) = 2\\
+\end{tests}
+
+\problem{13}{Non-destructive range extract and equal sets (Part 2 ADT)}{Medium}
+Using \emph{only} public \cc{BST} methods (\cc{insert}, \cc{remove}, \cc{minimum},
+\cc{isEmpty}, \cc{getSize}) and \cc{queue<int>}, implement \cc{rangeExtract} (sorted
+keys in $[lo, hi]$) and \cc{hasSameElements(a, b)}. Both input BSTs must retain their
+original elements upon return.
+\begin{lstlisting}[style=starter]
+int rangeExtract(BST &t, int lo, int hi, int out[]);
+bool hasSameElements(BST &a, BST &b);
+\end{lstlisting}
+\permitted Public \cc{BST} and \cc{queue<int>} operations only. Do \emph{not} touch
+\cc{rootPtr()} or \cc{BSTNode*}.
+\constraints Must restore all modified trees even on early mismatch.
+\required $O(n h)$ time using black-box \cc{minimum()} + \cc{remove()} + \cc{insert()}.
+\begin{tests}
+T={15,4,22,8,12,30,19}, [8,20] & [8, 12, 15, 19], T preserved\\
+A={20,10,30}, B={10,30,20} & hasSameElements(A, B) = true\\
+\end{tests}
+
+\problem{14}{DualBST and recover swapped BST (Part 1)}{Hard}
+Implement \cc{DualBST} managing two independent BSTs inside one class (\cc{treeIndex}
+1 or 2) supporting \cc{insert}, \cc{extractMin}, and leak-free \cc{\~DualBST()}. Then
+implement \cc{recoverSwappedBST(BSTNode *root)} restoring a valid BST when exactly two
+node values were swapped.
+\begin{lstlisting}[style=starter]
+class DualBST {
+public:
+    DualBST();
+    ~DualBST();
+    bool insert(int treeIndex, int data);
+    int extractMin(int treeIndex);
+    int getSize(int treeIndex);
+};
+void recoverSwappedBST(BSTNode *root);
+\end{lstlisting}
+\permitted Direct \cc{BSTNode*} access; \cc{extractMin} promotes right child cleanly.
+\constraints Zero leaks in \cc{\~DualBST()}.
+\required $O(h)$ for \cc{DualBST} ops; $\Theta(n)$ for \cc{recoverSwappedBST}.
+\begin{tests}
+DualBST insert/extractMin on 1 and 2 & independent sizes, no cross-interference\\
+swap root 40 and leaf 10 & recoverSwappedBST restores valid BST\\
+\end{tests}

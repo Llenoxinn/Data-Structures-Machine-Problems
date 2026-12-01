@@ -1,0 +1,4 @@
+RR before 30: root=10 h=1
+RR after  30: root=20 h=1 pre: 20(h=1) 10(h=0) 30(h=0) 
+LL before 10: root=30 h=1
+LL after  10: root=20 h=1 pre: 20(h=1) 10(h=0) 30(h=0) 

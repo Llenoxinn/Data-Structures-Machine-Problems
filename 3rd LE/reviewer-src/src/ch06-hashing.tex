@@ -1,0 +1,79 @@
+\chapter{Hashing and Hash Tables}\label{ch:hashing}
+
+\section{Hash functions, negative keys, and the Birthday Paradox}
+
+A \emph{hash table} maps an arbitrary key $x$ into an array bucket $0 \ldots m - 1$ via
+a hash function $h(x)$ so that average-case \cc{search}, \cc{insert}, and \cc{remove}
+run in $O(1)$ time without maintaining sorted order across the whole collection.
+
+In C and C++, \cc{x \% m} keeps the sign of the dividend (\cc{-8 \% 11 == -8}), which
+causes an out-of-bounds negative index if used directly. The negative-safe modulo hash is
+\[h(x) = ((x \bmod m) + m) \bmod m \in \{0, 1, \dots, m - 1\}.\]
+
+\para{Collisions and load factor} When $h(x_1) = h(x_2)$ for distinct keys $x_1 \ne x_2$,
+a \emph{collision} occurs. By the \emph{Birthday Paradox}, even with $m = 365$ buckets
+and a perfectly uniform hash function, collecting just $23$ keys reaches a $> 50\%$
+probability of at least one collision. Collision cost is governed by the \emph{load
+factor} $\alpha = n / m$, where $n$ is the number of stored keys and $m$ is the number of
+buckets.
+
+\section{Closed hashing (open addressing)}
+
+In closed hashing, all keys reside inside the table array itself, probing alternative
+indices $p(x, i) \bmod m$ for step $i = 0, 1, \dots, m - 1$:
+
+\begin{itemize}
+\item \textbf{Linear probing:} $p(x, i) = (h(x) + i) \bmod m$. Simple and cache-friendly,
+  but suffers from \emph{primary clustering}: adjacent occupied runs merge into long
+  blocks that grow faster than single cells.
+\item \textbf{Tombstones vs.\ backward-shift deletion:} Simply setting an erased slot to
+  \cc{EMPTY} breaks searches for keys further down the probe chain. Either mark erased
+  cells as \cc{DELETED} (tombstones, reusable on \cc{insert} but never stopping
+  \cc{search}), or shift displaced downstream keys backward whenever their cyclic
+  probe distance exceeds the hole's distance (keeping zero tombstones).
+\item \textbf{Quadratic probing:} $p(x, i) = (h(x) + i^2) \bmod m$. Eliminates primary
+  clustering, yet keys with identical $h(x)$ still share the exact same probe sequence
+  (\emph{secondary clustering}). Choosing prime $m$ guarantees visiting at least
+  $(m + 1)/2$ distinct slots.
+\item \textbf{Double hashing:} $p(x, i) = (h_1(x) + i \cdot h_2(x)) \bmod m$ with
+  $h_2(x) = R - (h_{\text{safe}}(x, R)) \in \{1, \dots, R\}$ for a prime $R < m$.
+  Eliminates both primary and secondary clustering.
+\end{itemize}
+
+\begin{figure}[ht]\centering
+\begin{tikzpicture}
+\foreach \k/\v in {0/25,1/38,2/\_,3/\_,4/\_,5/12,6/X} {
+  \node[cell] (s\k) at (\k*0.85,0) {\v};
+  \node[idx,below=1pt of s\k] {\k};
+}
+\draw[ptr] (s5.north) .. controls +(0.2,0.5) and +(-0.2,0.5) .. (s6.north);
+\draw[ptr] (s6.north) .. controls +(0.4,0.85) and +(-0.4,0.85) .. (s0.north);
+\node[lbl,above=8mm of s3] {Tombstone \cc{X} at 6 keeps probe chain $5 \to 6 \to 0$ intact};
+\end{tikzpicture}
+\caption{Wrap-around linear probing mod 7 showing why \cc{DELETED} tombstones are required.}
+\end{figure}
+
+\section{Open hashing (separate chaining) and rehashing}
+
+Separate chaining stores a dynamic container at each bucket \cc{table[0..m-1]}:
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{@{}lcccc@{}}\toprule
+Strategy & Search (Avg) & Search (Worst) & Delete mechanism & Space weakness\\\midrule
+Linear Probing & $O(1)$ & $O(n)$ & Tombstone / Backward shift & Fixed cap $m$; clustering\\
+LL Chaining & $O(1+\alpha)$ & $O(n)$ & Unlink node & Long chain if poor hash\\
+BST Chaining (\cc{hash.cpp}) & $O(1+\log\alpha)$ & $O(n)$ & 3-case BST remove & Sorted collisions skew BST\\
+AVL Chaining & $O(1+\log\alpha)$ & $O(\log n)$ & AVL delete & Rotation + height overhead\\\bottomrule
+\end{tabular}
+\caption{Average and worst-case behavior across closed and open hashing designs.}
+\end{table}
+
+\para{Dynamic rehashing} When $\alpha$ exceeds a threshold (e.g.\ $\alpha > 0.7$),
+allocate a new bucket array of prime size $\ge 2m$ and re-distribute every node by its
+key modulo the new capacity. Re-linking existing \cc{Node*} pointers directly avoids
+allocating or freeing individual nodes during rehash.
+
+\listingfile{listings/hash_ops.cpp}{Negative-safe modulo hash, linear probing, backward-shift, and double hashing.}
+
+\programfile{notes/hash_demo.cpp}
+\outputfile{hash_demo}

@@ -1,0 +1,2 @@
+empty + insertBad: a is NULL
+after dup-right & insertBad(b,7): 10(p=-1) 5(p=10) 10(p=10) 10(p=10) 12(p=10) 

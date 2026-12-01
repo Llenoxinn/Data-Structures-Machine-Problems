@@ -1,0 +1,3 @@
+after 84,80: root=50 R=91 R->parent=50
+after 50: root=55 R=91 R->L=node parent(R)=55
+in: 10 25 36 55 60 91 

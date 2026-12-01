@@ -1,0 +1,9 @@
+x= -8: raw%11= -8 safe%11=3
+x=-22: raw%11=  0 safe%11=0
+x= -1: raw%11= -1 safe%11=10
+ins 12 -> slot 12
+ins 25 -> slot 0
+ins 38 -> slot 1
+ins 13 -> slot 2
+ins  0 -> slot 3
+ins -1 -> slot 4

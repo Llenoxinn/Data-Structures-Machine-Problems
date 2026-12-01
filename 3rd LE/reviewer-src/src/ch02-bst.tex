@@ -1,0 +1,80 @@
+\chapter{Binary Search Trees}\label{ch:bst}
+
+\section{The BST invariant and inorder sorting}
+
+\begin{definition}[Binary Search Tree (BST)]
+A \emph{binary search tree} is a binary tree in which every node $v$ satisfies the
+\emph{BST invariant}: every key in $v.\mathrm{left}$ is strictly less than $v.\mathrm{item}$
+(or $\le$, under duplicate-left policy), and every key in $v.\mathrm{right}$ is greater
+than (or $\ge$) $v.\mathrm{item}$.
+\end{definition}
+
+\begin{theorem}[Sorted inorder]
+An inorder traversal of any valid BST visits its keys in non-decreasing (strictly
+increasing, when keys are unique) sorted order in $\Theta(n)$ time.
+\end{theorem}
+
+\begin{proof}
+By structural induction on the number of nodes $n$: the base case $n = 0$ is vacuously
+sorted. For a node $v$, the inductive hypothesis guarantees $v.\mathrm{left}$ yields all
+keys $< v.\mathrm{item}$ in sorted order and $v.\mathrm{right}$ yields all keys $>
+v.\mathrm{item}$ in sorted order; emitting $v.\mathrm{item}$ between them preserves sorted
+order across the entire subtree.
+\end{proof}
+
+\section{Search, extrema, insertion, and MP 11 lineage}
+
+Searching compares target $x$ against \cc{cur->item} and descends one branch per step,
+visiting at most $h + 1$ nodes ($O(h)$ time, $O(1)$ iterative space). The global minimum
+follows \cc{left} pointers until \cc{NULL}; the global maximum follows \cc{right}
+pointers.
+
+\para{Inorder successor and predecessor (MP 11)} Given node $n$ in a parent-linked BST:
+\begin{enumerate}[(i)]
+\item If $n.\mathrm{right} \ne \text{NULL}$, the successor is the leftmost node of
+  $n.\mathrm{right}$ ($\min(n.\mathrm{right})$).
+\item Otherwise, climb \cc{parent} pointers while $n$ is a \emph{right child}
+  (\cc{p != NULL \&\& n == p->right}). The first ancestor reached from a left link is the
+  successor, or \cc{NULL} if $n$ is the maximum key.
+\end{enumerate}
+The inorder predecessor is symmetric: $\max(n.\mathrm{left})$ if \cc{n->left != NULL}, else
+climb while $n$ is a \emph{left child}.
+
+\para{Proper ancestor and descendant} In MP~11 (\cc{beMyMasterAncestor.cpp}), $a$ is a
+\emph{proper} ancestor of $b$ iff $a \ne b$, $a$ exists in the tree, and $b$ lies on the
+downward BST search path starting from $a$. Thus \cc{ancestor(x, x)} is always
+\cc{false}.
+
+\section{The three cases of deletion and destructor segfaults}
+
+Deleting key $x$ locates target node $z$ and handles three structural cases:
+\begin{enumerate}[1.]
+\item \textbf{Leaf (0 children):} update parent's child pointer (or \cc{root}) to
+  \cc{NULL}, then \cc{delete z}.
+\item \textbf{One child:} bypass $z$ by linking \cc{z->parent}'s child pointer to $z$'s
+  only child \cc{c}, \emph{update \cc{c->parent = z->parent}} (or \cc{root = c}), and
+  \cc{delete z}.
+\item \textbf{Two children:} find $z$'s inorder successor \cc{succ = bstMin(z->right)}
+  (or inorder predecessor), copy \cc{z->item = succ->item}, and delete \cc{succ}. Because
+  \cc{succ} has no left child, deleting \cc{succ} reduces cleanly to Case~1 or Case~2.
+\end{enumerate}
+
+\begin{note}{Why destructors suddenly segfault after remove works}
+In CMSC~123, calling \cc{delete z} without unlinking \cc{z->parent->left = NULL} leaves
+a \emph{dangling pointer}. Point-queries might miss it, yet when the destructor later
+walks every pointer recursively, it dereferences freed memory and triggers a segmentation
+fault. Always unlink before freeing, update \cc{root} when \cc{z->parent == NULL}, and
+update \cc{child->parent} in Case~2.
+\end{note}
+
+\listingfile{listings/bst_ops.cpp}{Parent-linked BST search, extrema, successor, and 3-case remove.}
+
+\section{Skewed worst case}
+
+Every BST operation runs in $O(h)$ time. If keys arrive in sorted or reverse-sorted order
+(e.g., $10, 25, 36, 50, 80, 84, 91$), every insert descends to the rightmost leaf,
+degenerating the tree into a linked list of height $h = n - 1$ and degrading search,
+insert, and remove to $\Theta(n)$ worst-case time.
+
+\programfile{notes/bst_demo.cpp}
+\outputfile{bst_demo}

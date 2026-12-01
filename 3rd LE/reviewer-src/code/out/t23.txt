@@ -1,0 +1,3 @@
+Linear   : 10(1p) 21(2p) 32(3p) 43(4p) 54(5p) 65(6p) | total=21
+Quadratic: 10(1p) 21(2p) 32(3p) 43(4p) 54(5p) 65(6p) | total=21
+Double   : 10(1p) 21(2p) 32(2p) 43(2p) 54(2p) 65(2p) | total=11

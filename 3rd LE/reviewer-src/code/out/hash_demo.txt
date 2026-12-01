@@ -1,0 +1,15 @@
+LinearProbe mod 13 (wrap-around):
+[ 0]= 39 [ 1]= 14 [ 2]= 54 [ 3]= 77 [ 4]= 30 [ 5]= 31 [ 6]= 44
+[ 7]=  6 [ 8]= 20 [ 9]=112 [10]= 87 [11]= 62 [12]=518
+BSTHashTable mod 11 (size=14):
+bucket[ 0]: 44 77 
+bucket[ 1]: 518 
+bucket[ 2]: 112 
+bucket[ 3]: -8 14 
+bucket[ 4]: 
+bucket[ 5]: 
+bucket[ 6]: 6 39 
+bucket[ 7]: 62 
+bucket[ 8]: 30 
+bucket[ 9]: 20 31 
+bucket[10]: 54 87 

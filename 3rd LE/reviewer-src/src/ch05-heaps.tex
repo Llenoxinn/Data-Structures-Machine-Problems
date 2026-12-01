@@ -1,0 +1,101 @@
+\chapter{Binary Heaps and Heapsort}\label{ch:heaps}
+
+\section{Priority queues and the two heap invariants}
+
+A FIFO queue serves items strictly by arrival time. A \emph{priority queue} instead
+extracts the highest-priority item first ($O(1)$ peek, $O(\log n)$ insert and
+extract). Unlike an unsorted array ($O(n)$ extract) or a sorted array ($O(n)$ insert),
+a \emph{binary heap} balances both updates in $O(\log n)$ time using a flat array with
+zero pointers.
+
+A valid binary heap satisfies two mandatory invariants simultaneously:
+\begin{enumerate}[1.]
+\item \textbf{Heap-order property:} in a \emph{Min-Heap}, every parent $i$ satisfies
+  $A[i] \le A[\mathrm{left}(i)]$ and $A[i] \le A[\mathrm{right}(i)]$ (reverse $\le$ to
+  $\ge$ for a \emph{Max-Heap}). Note that siblings have \emph{no} left-vs-right ordering
+  (a heap is not a BST, so searching for an arbitrary value costs $O(n)$).
+\item \textbf{Structural property (Complete Binary Tree):} every level except possibly
+  the last is completely full, and the last level is filled strictly left-to-right with
+  no gaps. Equivalently, leaves appear only at depths $d$ and $d - 1$, all depth-$d$
+  leaves sit to the left of depth-$(d-1)$ leaves, and at most one node has a single
+  child (which must be a left child).
+\end{enumerate}
+
+\section{1-indexed vs.\ 0-indexed array mapping}
+
+Because a complete binary tree has no gaps, level-order placement maps directly onto an
+array of height $h = \lfloor \log_2 n \rfloor$:
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{@{}lll@{}}\toprule
+Quantity & 1-indexed (\cc{items[1..size]}, CMSC 123) & 0-indexed (\cc{A[0..n-1]}, MP 13 / Heapsort)\\\midrule
+Root & \cc{items[1]} & \cc{A[0]}\\
+Parent of $i$ & \cc{items[i / 2]} ($i > 1$) & \cc{A[(i - 1) / 2]} ($i > 0$)\\
+Left child of $i$ & \cc{items[2 * i]} ($\le \cc{size}$) & \cc{A[2 * i + 1]} ($< n$)\\
+Right child of $i$ & \cc{items[2 * i + 1]} ($\le \cc{size}$) & \cc{A[2 * i + 2]} ($< n$)\\
+Last internal node & \cc{size / 2} & \cc{n / 2 - 1}\\
+Leaf indices & \cc{size / 2 + 1 .. size} & \cc{n / 2 .. n - 1}\\\bottomrule
+\end{tabular}
+\caption{Level-order index arithmetic for binary heaps.}
+\end{table}
+
+\begin{figure}[ht]\centering
+\begin{tikzpicture}[scale=0.9]
+\node[nd] (n1) at (0,2.2) {1};
+\node[nd] (n2) at (-1.5,1.1) {2};
+\node[nd] (n3) at (1.5,1.1) {10};
+\node[nd] (n4) at (-2.3,0) {4};
+\node[nd] (n5) at (-0.7,0) {5};
+\node[nd] (n6) at (0.7,0) {20};
+\node[nd] (n7) at (2.3,0) {15};
+\draw[ptr] (n1)--(n2); \draw[ptr] (n1)--(n3);
+\draw[ptr] (n2)--(n4); \draw[ptr] (n2)--(n5);
+\draw[ptr] (n3)--(n6); \draw[ptr] (n3)--(n7);
+
+\foreach \k/\v in {0/X,1/1,2/2,3/10,4/4,5/5,6/20,7/15} {
+  \node[cell] (c\k) at (-2.45+\k*0.7,-1.4) {\v};
+  \node[idx,below=1pt of c\k] {\k};
+}
+\end{tikzpicture}
+\caption{1-indexed Min-Heap tree and its underlying level-order array (slot 0 unused).}
+\label{fig:heaparray}
+\end{figure}
+
+\section{Hole-shift percolation, Floyd's $O(n)$ build, and Heapsort}
+
+Instead of swapping three assignments per tree level, save the percolating key $x$ in a
+temporary variable and shift parents down (or smaller children up) into the vacated slot,
+writing $x$ once at the end.
+
+\begin{theorem}[Floyd's linear-time \cc{buildHeap}]
+Calling \cc{siftDown} from the last internal node down to the root converts an
+arbitrary $n$-element array into a valid heap in $\Theta(n)$ time and $O(1)$ space.
+\end{theorem}
+
+\begin{proof}
+At most $\lceil n / 2^{h+1} \rceil$ nodes sit at height $h \ge 0$, and each sifts down
+at most $h$ levels. Summing over all heights gives
+\[\sum_{h=0}^{\lfloor \log_2 n \rfloor} h \left\lceil \frac{n}{2^{h+1}} \right\rceil
+  \le n \sum_{h=1}^{\infty} \frac{h}{2^{h+1}} = \frac{n}{2} \cdot 2 = O(n).\]
+By contrast, inserting $n$ items top-down via \cc{insert()} can percolate leaves up by
+$O(\log n)$ each, taking $O(n \log n)$ worst-case time.
+\end{proof}
+
+\para{In-place Heapsort} Swapping the root with the last heap element $A[\mathrm{end}]$,
+shrinking the heap boundary by $1$, and sifting down from index $0$ places extracted
+roots at the freed tail of $A[]$ in $O(n \log n)$ time and $O(1)$ extra space. A
+\emph{Max-Heap} yields ascending order; a \emph{Min-Heap} yields descending order.
+
+\listingfile{listings/heap_ops.cpp}{MP 13 array validator, 0-indexed siftDown, Floyd build, and Heapsort.}
+
+\programfile{notes/heap_demo.cpp}
+\outputfile{heap_demo}
+
+\begin{note}{Three classic heap exam traps}
+(1) Failing to verify \cc{s + 1 <= size} before comparing the right child causes an
+out-of-bounds read on a single-left-child node. (2) Writing \cc{deleteAt(i)} with
+percolate-down only breaks when the replacement key from another subtree branch is
+smaller than \cc{items[i / 2]} and must percolate \emph{up}. (3) In a Min-Heap, the
+maximum element is not fixed at \cc{items[size]} --- it can sit in any leaf index
+$\lfloor n/2 \rfloor + 1 \ldots n$.
+\end{note}

@@ -1,0 +1,95 @@
+\chapter{Section B: Tracing Problems}\label{ch:tracing}
+
+Determine the exact stdout of each program below, including spacing and line breaks.
+Every program compiles and runs cleanly with C++17; most conceal a deliberate exam
+twist (wrong operator associativity, dangling value-passed pointer, cascading deletion,
+wrong-direction heap percolation, tombstone omission, or negative C modulo).
+
+\para{Tracing checklist}
+(i)~Read every loop bound (\cc{<=} vs.\ \cc{<}) and index base (0-based vs.\ 1-based).
+(ii)~Trace pointer assignments on a node-and-arrow sketch rather than in your head.
+(iii)~Remember C/C++ \cc{\%} preserves the dividend's sign (\cc{-8 \% 11 == -8}).
+(iv)~For AVL trees, update heights bottom-up and keep walking upward on deletion.
+(v)~For heaps, remember hole-shift moves parents/children into the slot before writing
+the displaced key once.
+
+\tracing{1}{Level-order binary tree fill and height conventions}
+Uses \cc{btInsertLevel}, \cc{btHeight}, \cc{btCount}, \cc{btLevelOrder}, and
+\cc{btInOrder} from \cc{lib/bintree.h}.
+\programfile{tracing/t01.cpp}
+
+\tracing{2}{Traversals, leaves, internal nodes, and one-child counts}
+Encodes the lecture tree shape of Fig.~\ref{fig:lectree} with integers $1\ldots 9$.
+\programfile{tracing/t02.cpp}
+
+\tracing{3}{MP 10 expression parsing: rightmost vs.\ leftmost operator}
+\cc{exprBuild} scans for the rightmost lowest-precedence operator; \cc{buildWrongLeftmost}
+stops at the first match.
+\programfile{tracing/t03.cpp}
+
+\tracing{4}{Recursive binary tree mystery functions}
+\programfile{tracing/t04.cpp}
+
+\tracing{5}{Balanced vs.\ skewed BST insertion orders}
+\programfile{tracing/t05.cpp}
+
+\tracing{6}{Search probe counts in the 16-node reference BST}
+\programfile{tracing/t06.cpp}
+
+\tracing{7}{Three-case BST deletion and parent pointer relinking}
+\programfile{tracing/t07.cpp}
+
+\tracing{8}{MP 11 ancestor, descendant, successor, and predecessor edge cases}
+\programfile{tracing/t08.cpp}
+
+\tracing{9}{Value-passed root pointer vs.\ pointer-to-pointer recursive insert}
+\programfile{tracing/t09.cpp}
+
+\tracing{10}{AVL single rotations (RR and LL)}
+\programfile{tracing/t10.cpp}
+
+\tracing{11}{AVL double rotations (RL and LR)}
+\programfile{tracing/t11.cpp}
+
+\tracing{12}{15-key lecture AVL trace and deletion root shift}
+\programfile{tracing/t12.cpp}
+
+\tracing{13}{Cascading two-rotation deletion on a Fibonacci AVL tree}
+\programfile{tracing/t13.cpp}
+
+\tracing{14}{Splay tree Zig-Zig and missing-key access}
+\programfile{tracing/t14.cpp}
+
+\tracing{15}{1-indexed Min-Heap insertions and hole-shift counting}
+\programfile{tracing/t15.cpp}
+
+\tracing{16}{Min-Heap extractions revealing the descending Heapsort tail}
+\programfile{tracing/t16.cpp}
+
+\tracing{17}{Floyd bottom-up buildHeap vs.\ top-down insert}
+\programfile{tracing/t17.cpp}
+
+\tracing{18}{MP 13 array check and deleteAt(i) requiring upward percolation}
+Uses \cc{isMinHeapArray} and \cc{siftDownMin} from \cc{listings/heap\_ops.cpp}.
+\programfile{tracing/t18.cpp}
+
+\tracing{19}{In-place 0-indexed Heapsort (ascending and descending)}
+\programfile{tracing/t19.cpp}
+
+\tracing{20}{Negative modulo trap and wrap-around linear probing}
+\programfile{tracing/t20.cpp}
+
+\tracing{21}{Tombstone omission trap in linear probing}
+\programfile{tracing/t21.cpp}
+
+\tracing{22}{Backward-shift deletion vs.\ tombstone deletion}
+\programfile{tracing/t22.cpp}
+
+\tracing{23}{Linear vs.\ quadratic vs.\ double hashing on colliding keys}
+\programfile{tracing/t23.cpp}
+
+\tracing{24}{Sorted collisions in a BST-chained hash table}
+\programfile{tracing/t24.cpp}
+
+\tracing{25}{Dynamic rehashing from capacity 5 to 11}
+\programfile{tracing/t25.cpp}

@@ -4,3 +4,8 @@
 .vscode/
 .remember/
 2nd LE/Codes and Slides/
+3rd LE/reviewer-src/code/bin/
+3rd LE/reviewer-src/src/*.aux
+3rd LE/reviewer-src/src/*.toc
+3rd LE/reviewer-src/src/*.out
+3rd LE/reviewer-src/src/*.log

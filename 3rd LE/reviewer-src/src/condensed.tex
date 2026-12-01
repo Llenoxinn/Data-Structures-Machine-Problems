@@ -1,0 +1,188 @@
+\documentclass[11pt,a4paper,openany,oneside]{book}
+\input{preamble}
+
+\fancyhead[C]{\small Data Structures \textbar{} 3rd Long Exam --- Condensed Notes and Practice}
+\fancypagestyle{plain}{\fancyhf{}%
+  \fancyhead[C]{\small Data Structures \textbar{} 3rd Long Exam --- Condensed Notes and Practice}%
+  \fancyfoot[C]{\small Juevesano D. 2026 All rights reserved.}%
+  \fancyfoot[LE,RO]{\small\thepage}%
+  \renewcommand{\headrulewidth}{0.4pt}}
+
+\begin{document}
+\frontmatter
+\begin{titlepage}
+\centering
+\vspace*{3cm}
+{\large\textsc{University of the Philippines Cebu}\par}
+\vspace{4pt}
+{\textsc{CMSC 123 --- Data Structures}\par}
+\vspace{2cm}
+\rule{0.70\linewidth}{0.4pt}\par\vspace{18pt}
+{\Huge\textsc{Third Long Examination}\par}
+\vspace{14pt}
+{\Large Condensed Cram Sheet, 100-Point Mock Exam\\ and Worked Answer Key\par}
+\vspace{18pt}
+\rule{0.70\linewidth}{0.4pt}\par
+\vspace{1.8cm}
+{\large\itshape Trees \,--\, BST \,--\, AVL \& Splay \,--\, Binary Heaps \,--\, Hashing\par}
+\vspace{2.2cm}
+{\large D. Juevesano\par}
+\vspace{6pt}
+{December 2026\par}
+\vfill
+{\small High-yield synthesis of MP 10--13, Leaf-it-to-Me, Heap-Heap-Hooray, and HashbyHash.\par}
+\end{titlepage}
+\tableofcontents
+
+\mainmatter
+\chapter{High-Yield Topic Summary}
+
+\section{Binary trees and expression trees (MP 10)}
+\begin{itemize}
+\item \textbf{Height / depth:} $\mathrm{depth}(\text{root}) = 0$, $\mathrm{height}(\text{leaf}) = 0$,
+  $\mathrm{height}(\text{NULL}) = -1$. Bounds: $\lfloor \log_2 n \rfloor \le h \le n - 1$;
+  full binary tree leaves $L = I + 1$.
+\item \textbf{Traversals ($\Theta(n)$):} Preorder (Root, L, R), Inorder (L, Root, R),
+  Postorder (L, R, Root), Level Order (BFS queue).
+\item \textbf{MP~10 parser rule:} Pick the \emph{rightmost} lowest-precedence operator so
+  left-associative chains (\cc{8-3-2 = (8-3)-2 = 3}, \cc{100/2/5/5/2*100 = 100}) evaluate
+  correctly in \cc{long}.
+\end{itemize}
+
+\section{Binary search trees (MP 11)}
+\begin{itemize}
+\item \textbf{Invariant:} Every key in \cc{left} $<$ \cc{node->item} $<$ every key in
+  \cc{right}; inorder traversal emits sorted ascending keys.
+\item \textbf{Successor / predecessor ($O(h)$):} Right subtree minimum (else climb
+  \cc{parent} while right child). Predecessor is symmetric (left subtree max, else
+  climb while left child).
+\item \textbf{Three-case \cc{remove}:} Case~1 (leaf: unlink); Case~2 (one child: bypass and
+  update \cc{child->parent} / \cc{root}); Case~3 (two children: copy inorder successor and
+  delete successor, reducing to Case~1 or Case~2).
+\item \textbf{Worst case:} Sorted input creates skewed chain $h = n - 1 \implies \Theta(n)$
+  search/insert/delete.
+\end{itemize}
+
+\section{AVL trees (MP 12) and Splay trees}
+\begin{itemize}
+\item \textbf{AVL invariant:} $|\mathrm{bf}(v)| = |h_R - h_L| \le 1$ everywhere; minimum
+  nodes $N(h) = F_{h+3} - 1 \implies h < 1.44 \log_2(n + 2) = O(\log n)$ worst case.
+\item \textbf{Four rotations:} LL (\cc{rightRotate(n)}), RR (\cc{leftRotate(n)}),
+  LR (\cc{leftRotate(n->left)}, \cc{rightRotate(n)}), RL (\cc{rightRotate(n->right)},
+  \cc{leftRotate(n)}). Update old subtree root's height \emph{before} new root's height.
+\item \textbf{Insert vs.\ delete:} Insert stops at the first fix; deletion can cascade
+  and must rebalance all the way to \cc{root}.
+\item \textbf{Splay tree ($O(\log n)$ amortized, no height field):} Zig, Zig-Zig
+  (\emph{rotate grandparent $g$ first}), Zig-Zag (\emph{rotate parent $p$ first});
+  missing keys splay the last visited non-null node.
+\end{itemize}
+
+\section{Binary heaps and Heapsort (MP 13)}
+\begin{itemize}
+\item \textbf{Two invariants:} Heap order ($A[p] \le A[c]$ for Min-Heap) AND Complete
+  Binary Tree (no level gaps left-to-right).
+\item \textbf{1-indexed (\cc{1..size}):} parent $i/2$, left $2i$, right $2i+1$, last
+  internal $\lfloor \cc{size}/2 \rfloor$. \textbf{0-indexed (\cc{0..n-1}):} parent
+  $(i-1)/2$, left $2i+1$, right $2i+2$, last internal $\lfloor n/2 \rfloor - 1$.
+\item \textbf{Floyd \cc{buildHeap}:} $\Theta(n)$ bottom-up sift-down (vs.\ $O(n \log n)$
+  repeated \cc{insert()}). In-place Heapsort uses Max-Heap for ascending and Min-Heap
+  for descending.
+\item \textbf{\cc{deleteAt(i)}:} Replace with \cc{items[size--]}, then percolate \emph{up}
+  if smaller than parent, else \emph{down}.
+\end{itemize}
+
+\section{Hashing and collision resolution}
+\begin{itemize}
+\item \textbf{Negative-safe hash:} \cc{((x \% m) + m) \% m}.
+\item \textbf{Closed hashing:} Linear probing (primary clustering; use \cc{DELETED}
+  tombstones or cyclic backward-shift, never raw \cc{EMPTY} on erase), Quadratic probing
+  (avoids primary clustering, keeps secondary clustering), Double hashing (avoids both).
+\item \textbf{Open hashing:} LL chaining ($O(1+\alpha)$ avg, $O(n)$ worst) vs.\ BST
+  chaining \cc{hash.cpp} ($O(1+\log\alpha)$ avg, $O(n)$ worst on sorted collisions) vs.\
+  AVL chaining ($O(\log n)$ worst).
+\end{itemize}
+
+\chapter{Unified 100-Point Mock Long Exam}
+
+Recommended time: 90--120 minutes. Obey every helper ban and abstraction boundary.
+
+\section{Part 1: Implementation (50 points)}
+
+\begin{enumerate}
+\item \textbf{(15 pts) Single-Pass Unique BST Insert \& $O(1)$-Space Destructor.}
+  Given \cc{BSTNode *root; int size;} (\cc{parent} links maintained), write
+  \cc{bool NoDupBST::insertUnique(int x)} in $O(h)$ time without calling \cc{search()},
+  and \cc{NoDupBST::\~NoDupBST()} in $\Theta(n)$ time and $O(1)$ space without calling
+  \cc{remove()} or recursion. (Reference: \cc{sol/p08.cpp}.)
+
+\item \textbf{(10 pts) AVL 4-Case Rebalancing.}
+  Given \cc{AVLNode} with cached \cc{height} and \cc{parent}, implement
+  \cc{rightRotate}, \cc{leftRotate}, and \cc{rebalance} fixing LL, LR, RR, and RL in
+  $O(1)$ time with exact height update order. (Reference: \cc{sol/p16.cpp}.)
+
+\item \textbf{(10 pts) Arbitrary Heap \cc{deleteAt(int idx)}.}
+  Implement \cc{deleteAt(int idx)} on a 1-indexed \cc{MinHeap} in $O(\log n)$ time and
+  $O(1)$ space without calling \cc{remove()}, \cc{extractMin()}, or \cc{decreaseKey()},
+  handling both upward and downward percolation. (Reference: \cc{sol/p24.cpp}.)
+
+\item \textbf{(15 pts) Zero-Allocation Pointer-Transfer \cc{rehash()}.}
+  For a Separate Chaining \cc{DynamicChainTable} (\cc{ChainNode **table; int cap, size;}),
+  implement \cc{rehash()} growing capacity to \cc{nextPrime(2 * cap)} by relinking
+  existing \cc{ChainNode*} nodes directly without calling \cc{insert()} or allocating any
+  new nodes. (Reference: \cc{sol/p32.cpp}.)
+\end{enumerate}
+
+\section{Part 2: Black-Box ADT Applications \& Complexity (50 points)}
+
+You may \emph{only} use public ADT operations (\cc{BST}: \cc{insert}, \cc{remove},
+\cc{search}, \cc{minimum}, \cc{maximum}, \cc{getSize}, \cc{isEmpty}; \cc{MinHeap}/\cc{MaxHeap}:
+\cc{insert}, \cc{getMin}/\cc{Max}, \cc{extractMin}/\cc{Max}, \cc{getSize}, \cc{isEmpty};
+\cc{HashMap}: \cc{put}, \cc{get}, \cc{containsKey}, \cc{remove}; \cc{Queue}).
+
+\begin{enumerate}
+\item \textbf{(15 pts) Non-Destructive BST \cc{rangeExtract(BST \&t, int lo, int hi, int out[])}.}
+  Collect all keys in $[lo, hi]$ in ascending order while restoring \cc{t} completely.
+  (Reference: \cc{sol/p13.cpp}.)
+
+\item \textbf{(10 pts) Running Median Stream (\cc{StreamMedian}).}
+  Maintain a \cc{MaxHeap} and \cc{MinHeap} supporting $O(\log n)$ \cc{addNumber(int x)}
+  and $O(1)$ \cc{getMedian()}. (Reference: \cc{sol/p28.cpp}.)
+
+\item \textbf{(15 pts) Capitol Broadcast First-Unique Stream.}
+  Implement \cc{string firstUniqueStream(string stream)} in $O(n)$ average time using
+  \cc{HashMap} and \cc{queue<char>}. (Reference: \cc{sol/p34.cpp}.)
+
+\item \textbf{(10 pts) Part 2C Written Complexity Showdown.}
+  Analyze \cc{rangeExtract} and \cc{firstUniqueStream} if the underlying ordered set uses
+  (a) Unsorted List, (b) Sorted Array, (c) Unbalanced BST, (d) AVL Tree, and if the
+  frequency map uses (e) Linear Probing, (f) LL Chaining, or (g) BST Chaining.
+\end{enumerate}
+
+\chapter{Mock Exam Answer Key}
+
+\begin{itemize}
+\item \textbf{Part 1.1:} Track \cc{prev = NULL}; return \cc{false} on \cc{x == cur->item},
+  else link child and \cc{n->parent = prev}. In \cc{\~NoDupBST()}, clear \cc{left}, then
+  \cc{right}, and delete via \cc{parent} ascent ($\Theta(n)$ time, $O(1)$ space).
+\item \textbf{Part 1.2:} Update moved-down node's height first, then new root's height;
+  check $|bf| > 1$ and apply double rotation when child's sign opposes parent's sign.
+\item \textbf{Part 1.3:} Overwrite \cc{items[idx] = items[size--]}; if
+  \cc{idx > 1 \&\& items[idx] < items[idx/2]} sift up, else sift down.
+\item \textbf{Part 1.4:} Save \cc{nxt = cur->next}, compute \cc{b = hashMod(cur->data,
+  newCap)}, splice \cc{cur->next = newTable[b]; newTable[b] = cur;}, and \cc{delete[]
+  oldTable}.
+\item \textbf{Part 2.1:} Drain $n$ minima via \cc{minimum()} + \cc{remove()} into a
+  \cc{queue<int>}, recording keys in $[lo, hi]$, then re-insert all $n$ keys. Costs:
+  Unsorted List $O(n^2)$; Sorted Array $O(n^2)$ (each front removal shifts $O(n)$);
+  Unbalanced BST $O(nh)$ (avg $O(n \log n)$, worst $O(n^2)$); AVL $O(n \log n)$ worst.
+\item \textbf{Part 2.2:} Route $x \le \cc{lower.getMax()}$ to \cc{lower}, else
+  \cc{upper}, rebalancing sizes within $1$.
+\item \textbf{Part 2.3:} Increment frequency in \cc{HashMap}; push onto \cc{q} on first
+  sighting; pop front while frequency $> 1$. $n$ pushes/pops + $O(n)$ map lookups give
+  $O(n)$ avg under LP/LL/BST-chaining, degrading to $O(n^2)$ worst case if all keys
+  collide (unless AVL-chained, $O(n \log n)$ worst).
+\end{itemize}
+
+\appendix
+\input{appendix}
+\end{document}

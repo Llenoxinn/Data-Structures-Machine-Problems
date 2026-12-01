@@ -1,0 +1,74 @@
+\section{Binary heaps and priority queues}
+
+\solution{Problem}{22}
+\idea In the 0-indexed array check (MP~13), every internal index $0 \ldots \lfloor n/2
+\rfloor - 1$ must be $\le$ both in-bounds children. For a pointer tree, run BFS
+tracking \cc{seenNull}: once any missing child appears, no later node may have a child,
+and every parent must be $\le$ its children.
+\listingfile{sol/p22.cpp}{Array (MP 13) and pointer-tree Min-Heap validators.}
+\complexity $\Theta(n)$ time for both; $O(1)$ space for \cc{isMinHeapArr}, $O(w)$ queue
+space for \cc{isBinaryTreeMinHeap}.
+\mistakes Checking only heap order on a pointer tree without enforcing BFS completeness.
+
+\solution{Problem}{23}
+\idea \cc{insertNoDuplicates} scans \cc{items[1..size]} to reject duplicates in $O(n)$
+time and $O(1)$ space before appending and percolating up. \cc{floydBuildMinHeap}
+copies the input array into \cc{items[1..n]} and sifts down from \cc{size / 2} to $1$
+without calling \cc{insert()}.
+\listingfile{sol/p23.cpp}{Unique-key Min-Heap insert and Floyd buildHeap.}
+\complexity $O(n)$ worst time for \cc{insertNoDuplicates}; $\Theta(n)$ time and $O(1)$
+extra space for \cc{floydBuildMinHeap}.
+\mistakes Scanning only one branch instead of the full array when checking duplicates (a
+heap has no BST left/right ordering); calling \cc{insert()} inside \cc{buildHeap}.
+
+\solution{Problem}{24}
+\idea Copy \cc{items[size--]} into slot \cc{idx}. If \cc{idx <= size}, check
+\cc{idx > 1 \&\& items[idx] < items[idx / 2]}: if smaller than its parent, percolate
+\emph{up}; otherwise percolate \emph{down}. Similarly, \cc{changeKey} sifts up when the
+key decreases and down when it increases.
+\listingfile{sol/p24.cpp}{Arbitrary-index deleteAt and changeKey handling both directions.}
+\complexity $O(\log n)$ time and $O(1)$ space.
+\mistakes Only calling \cc{fixDown(idx)} in \cc{deleteAt(idx)}, which fails when the
+replacement leaf comes from a smaller branch (see Tracing~18).
+
+\solution{Problem}{25}
+\idea Map logical 1-based index $k$ cleanly via helper \cc{at(heapIndex, k)}: heap~1
+lives at \cc{items[k - 1]} and heap~2 lives at \cc{items[CAP - k]}. Sharing capacity
+check \cc{size1 + size2 >= CAP} lets either heap consume up to all \cc{CAP} cells.
+\listingfile{sol/p25.cpp}{DualHeap hosting Min-Heap and Max-Heap in one shared array.}
+\complexity $O(\log n)$ time and $O(1)$ extra space per operation.
+\mistakes Hard-coding a \cc{CAP / 2} split so one heap fails early even when space
+remains on the opposite side.
+
+\solution{Problem}{26}
+\idea Build a Max-Heap bottom-up and repeatedly swap the root with \cc{a[end]} to obtain
+ascending order (or Min-Heap for descending order). \cc{convertMinToMaxHeap} simply runs
+Floyd's bottom-up \cc{p26SiftMax} across internal nodes.
+\listingfile{sol/p26.cpp}{In-place Heapsort and linear-time Min-to-Max heap conversion.}
+\complexity $O(n \log n)$ for Heapsort; $\Theta(n)$ time and $O(1)$ extra space for
+\cc{convertMinToMaxHeap}.
+\mistakes Trying to convert Min-Heap to Max-Heap by inserting into an auxiliary array,
+wasting $O(n)$ space and $O(n \log n)$ time.
+
+\solution{Problem}{27}
+\idea Using only public \cc{MinHeap} methods: extract $k$ times into a temporary heap
+and restore \cc{h} for \cc{kthSmallestPreserve}; extract sorted runs skipping equal
+consecutive values for \cc{removeHeapDuplicates}; greedily merge the two shortest ropes
+and re-insert \cc{a + b} for \cc{minCostConnectRopes}.
+\listingfile{sol/p27.cpp}{Pure-ADT heap applications (k-th, dedup, connect ropes).}
+\complexity $O(k \log n)$ for \cc{kthSmallestPreserve}; $O(n \log n)$ for deduplication
+and rope connection. (Using an unsorted array instead makes $k$-th and ropes $O(n^2)$.)
+\mistakes Draining \cc{h} without restoring it in \cc{kthSmallestPreserve}; summing
+\cc{int} rope costs without \cc{long long}.
+
+\solution{Problem}{28}
+\idea A $k$-sorted array's minimum must lie in the first $k + 1$ elements: maintain a
+window of size $k + 1$ in a \cc{MinHeap}, extracting the smallest per output slot.
+\cc{StreamMedian} balances \cc{MaxHeap lower} and \cc{MinHeap upper} so their sizes
+differ by at most $1$.
+\listingfile{sol/p28.cpp}{Sort k-sorted array and two-heap running median stream.}
+\complexity $O(n \log k)$ for \cc{sortNearlySorted}; $O(\log n)$ \cc{addNumber} and
+$O(1)$ \cc{getMedian}. (A sorted array gives $O(n)$ insert / $O(1)$ median; an unsorted
+list gives $O(1)$ insert / $O(n \log n)$ or $O(n)$ median.)
+\mistakes Using a heap window of size $k$ instead of $k + 1$; forgetting to rebalance
+after \cc{addNumber} when \cc{upper} outgrows \cc{lower}.

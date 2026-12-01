@@ -1,0 +1,64 @@
+\begin{titlepage}
+\centering
+\vspace*{2.8cm}
+{\large\textsc{University of the Philippines Cebu}\par}
+\vspace{4pt}
+{\textsc{CMSC 123 --- Data Structures}\par}
+\vspace{2cm}
+\rule{0.70\linewidth}{0.4pt}\par\vspace{18pt}
+{\Huge\textsc{Third Long Examination}\par}
+\vspace{14pt}
+{\Large Lecture Notes, Practice Examination\\ and Worked Solutions\par}
+\vspace{18pt}
+\rule{0.70\linewidth}{0.4pt}\par
+\vspace{1.8cm}
+{\large\itshape Binary Trees and Expression Trees \,--\, Binary Search Trees\\[2pt]
+AVL and Splay Trees \,--\, Binary Heaps and Heapsort \,--\, Hashing\par}
+\vspace{1.8cm}
+{Compiled from course Machine Problems (MP 10--13), lecture slides,\\
+and the Leaf-it-to-Me, Heap-Heap-Hooray, and HashbyHash study series\par}
+\vspace{1.8cm}
+{\large D. Juevesano\par}
+\vspace{6pt}
+{December 2026\par}
+\vfill
+{\small Every program in this volume was compiled with C++17 and executed;\\
+every printed output is the verbatim output of the verified program shown.\par}
+\end{titlepage}
+
+\chapter*{Preface}
+\addcontentsline{toc}{chapter}{Preface}
+
+This volume prepares the reader for the Third Long Examination of the course on data
+structures (CMSC 123). The coverage extends from hierarchical structures through
+priority queues and associative lookup tables: \emph{binary trees} and \emph{expression
+trees} (MP~10), \emph{binary search trees} (MP~11), self-balancing \emph{AVL trees}
+(MP~12) and self-adjusting \emph{splay trees}, \emph{binary heaps} and \emph{heapsort}
+(MP~13), and \emph{hash tables} (closed hashing with probing vs.\ open hashing with
+linked lists or per-bucket BSTs).
+
+\textbf{Part~I} presents consolidated lecture notes with formal invariants, tight
+height and work bounds, step-by-step insertion, deletion, rotation, splay, heapify, and
+probing traces, and tested C++ implementations.
+\textbf{Part~II} simulates the departmental examination in both conceptual/tracing form
+(45~concept questions and 25~twisted tracing programs) and the two-part CMSC~123
+long-exam coding format: \emph{Part~1 Implementation drills} (modifying internal
+representations under strict helper-ban and $O(1)$-space constraints) and \emph{Part~2
+Black-Box ADT Application drills} (combining public ADT interfaces plus full
+implementation-dependent Big-$O$ comparisons).
+\textbf{Part~III} gives complete worked solutions, real captured program outputs, time
+and space proofs, and the common pitfalls tested on exams.
+
+\para{The rule of abstraction} Every problem states whether you are writing
+\emph{internals} (Part~1: allowed to read and rewire private pointers/arrays while obeying
+every complexity and helper ban) or solving a \emph{black-box ADT application} (Part~2:
+restricted strictly to the public ADT operations listed in the table, never touching
+\cc{root}, \cc{items[]}, \cc{table[]}, or raw node pointers).
+
+\para{Verification} Every source file listed in this volume was compiled with \cc{g++
+-std=c++17 -Wall -Wextra} and executed. The outputs in Part~I and Part~III are
+captured directly from those runs, and every Section~C solution was verified against
+automated sample checks, randomized brute-force oracles, and a global heap-allocation
+counter (\cc{COUNT\_BLOCKS}) confirming zero memory leaks.
+
+\tableofcontents

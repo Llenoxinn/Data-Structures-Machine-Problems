@@ -1,0 +1,18 @@
+insert 10 -> root=10 height=0 valid=1
+insert 20 -> root=10 height=1 valid=1
+insert 30 -> root=20 height=1 valid=1
+insert 40 -> root=20 height=2 valid=1
+insert 50 -> root=20 height=2 valid=1
+insert 60 -> root=40 height=2 valid=1
+insert 70 -> root=40 height=2 valid=1
+insert 80 -> root=40 height=3 valid=1
+insert 71 -> root=40 height=3 valid=1
+insert 61 -> root=40 height=3 valid=1
+insert 51 -> root=60 height=3 valid=1
+insert 41 -> root=60 height=3 valid=1
+insert 31 -> root=60 height=4 valid=1
+insert 21 -> root=60 height=4 valid=1
+insert 11 -> root=60 height=4 valid=1
+search(31): found=1 probes=5
+remove 80 -> root=40 height=3 valid=1
+Preorder after delete 80: 40 20 10 11 30 21 31 60 50 41 51 70 61 71 

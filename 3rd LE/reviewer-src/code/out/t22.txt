@@ -1,0 +1,4 @@
+init:  6 19 13 _ _ 5 12
+tomb:  6 19 13 _ _ X 12
+shft:  19 13 _ _ _ 12 6
+shift search(12)=5 search(6)=6 search(19)=0 search(13)=1

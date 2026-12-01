@@ -1,0 +1,64 @@
+\section{Binary trees and expression trees}
+
+\solution{Problem}{1}
+\idea Recursive variants decompose directly at \cc{r->left} and \cc{r->right} with
+base height $-1$ for \cc{NULL}. Iterative BFS variants process one level per outer
+round using \cc{q.size()} snapshots before pushing children.
+\listingfile{sol/p01.cpp}{Recursive and iterative BFS tree metrics.}
+\complexity $\Theta(n)$ time for all seven functions; $O(h)$ stack space (recursive)
+and $O(w)$ queue space (BFS).
+\mistakes Returning height $0$ instead of $-1$ for \cc{NULL}; failing to snapshot
+\cc{q.size()} before the level loop in BFS.
+
+\solution{Problem}{2}
+\idea Symmetry holds iff left and right subtrees are mutual mirrors
+(\cc{isMirrorPair(a->left, b->right) \&\& isMirrorPair(a->right, b->left)}). Inversion
+recursively swaps \cc{left} and \cc{right} at every node.
+\listingfile{sol/p02.cpp}{Tree equivalence, symmetry, and inversion.}
+\complexity $\Theta(n)$ time and $O(h)$ stack space.
+\mistakes Checking \cc{isSameTree(r->left, r->right)} instead of mirrored recursion
+for symmetry; overwriting \cc{r->left} before saving it during inversion.
+
+\solution{Problem}{3}
+\idea Compute subtree height bottom-up while updating \cc{bestDia = max(bestDia,
+(lh + 1) + (rh + 1))} at every node. This finds the longest path in one pass without
+recomputing heights at each subtree.
+\listingfile{sol/p03.cpp}{Single-pass $O(n)$ binary tree diameter.}
+\complexity $\Theta(n)$ time and $O(h)$ stack space.
+\mistakes Computing \cc{height(left) + height(right) + 2} inside a top-down traversal,
+which degrades to $\Theta(n^2)$ on skewed trees.
+
+\solution{Problem}{4}
+\idea Use \cc{q.size()} per level: accumulate 64-bit level sums in \cc{levelSums}, and
+reverse odd-numbered levels using an auxiliary \cc{stack<int>} in \cc{zigzagLevelOrder}.
+\listingfile{sol/p04.cpp}{Level sums and zigzag BFS traversal.}
+\complexity $\Theta(n)$ time and $O(w)$ extra space.
+\mistakes Reversing child push order onto the queue directly instead of separating child
+discovery order from reverse emission order; overflowing 32-bit \cc{int} sums.
+
+\solution{Problem}{5}
+\idea Advance \cc{preIdx} globally across \cc{pre[]}: each item becomes the current
+subtree root, and its position in \cc{in[inLo..inHi]} splits left and right subtrees.
+Pass the newly created node as \cc{parent} to both recursive calls.
+\listingfile{sol/p05.cpp}{Tree reconstruction from preorder and inorder.}
+\complexity $O(n^2)$ worst case (skewed tree), $O(n \log n)$ average, $O(h)$ stack.
+\mistakes Constructing \cc{right} before \cc{left} (preorder emits Root, Left, Right);
+forgetting to set \cc{n->parent = parent}.
+
+\solution{Problem}{6}
+\idea First strip redundant balanced outer parentheses wrapping the entire string, then
+scan at parenthesis depth $0$ for the rightmost \cc{+}/\cc{-}, falling back to depth-0
+\cc{*}/\cc{/}. Multi-digit operands parse cleanly at leaves.
+\listingfile{sol/p06.cpp}{Parenthesis-aware MP 10 expression tree.}
+\complexity $O(L^2)$ worst-case parse; $\Theta(\text{nodes})$ evaluation and traversal.
+\mistakes Stripping outer parentheses blindly on \cc{(1+2)*(3+4)} where the closing
+paren at index $4$ closes early; picking the leftmost operator instead of rightmost.
+
+\solution{Problem}{7}
+\idea Verify both keys exist first; then postorder LCA returns a node when both
+subtrees find a target (or when the node itself is one target). For \cc{maxPathSum},
+clamp negative child gains to $0$ and track the best through-node arch sum.
+\listingfile{sol/p07.cpp}{Lowest common ancestor and maximum path sum.}
+\complexity $\Theta(n)$ time and $O(h)$ space.
+\mistakes Initializing \cc{bestSum = 0} in \cc{maxPathSum}, which fails on all-negative
+trees; failing to verify missing keys in \cc{lcaBinaryTree}.

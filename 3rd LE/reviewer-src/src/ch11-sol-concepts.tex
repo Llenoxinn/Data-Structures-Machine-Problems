@@ -1,0 +1,196 @@
+\chapter{Solutions to Section A}\label{ch:solconcepts}
+
+\begin{questions}
+\item \textbf{Depth and height:} $\mathrm{depth}(v)$ is the number of edges from the root
+  down to $v$; $\mathrm{height}(v)$ is the number of edges on the longest path from $v$
+  down to a leaf. Under edge counting, $\mathrm{height}(\text{NULL}) = -1$ and a
+  single-node tree has height $0$.
+
+\item \textbf{Height bounds:} A tree of height $h$ has at most $1 + 2 + \dots + 2^h =
+  2^{h+1} - 1$ nodes (so $n \le 2^{h+1} - 1 \implies h \ge \lfloor \log_2 n \rfloor$) and
+  at least $h + 1$ nodes (one per level, so $h \le n - 1$).
+
+\item \textbf{Full binary tree leaves:} Each node except the root has incoming degree $1$,
+  so edges $= n - 1$. Every internal node contributes $2$ outgoing edges, so $2I = n - 1
+  = I + L - 1$, giving $L = I + 1$.
+
+\item \textbf{Traversals of Fig.~\ref{fig:lectree}:} Preorder \cc{A D H I P E J Q L};
+  Inorder \cc{H D P I A J Q E L}; Postorder \cc{H P I D Q J L E A}; Level order \cc{A D E
+  H I J L P Q}.
+
+\item \textbf{Ambiguity of Pre+Post:} Both root-then-left-child ($1 \to \text{left}(2)$)
+  and root-then-right-child ($1 \to \text{right}(2)$) yield preorder \cc{1 2} and
+  postorder \cc{2 1}. Only Inorder separates left subtree from right subtree.
+
+\item \textbf{Traversal costs:} Both DFS and BFS run in $\Theta(n)$ time. Recursive DFS
+  uses $O(h)$ stack space ($O(n)$ skewed); BFS uses $O(w)$ queue space (up to
+  $\lceil n/2 \rceil = \Theta(n)$ at the bottom level).
+
+\item \textbf{Expression tree:} Root is top-level \cc{+}, left subtree is \cc{+(a, *(b,c))},
+  right subtree is \cc{*(+( *(d,e), f), g)}. Prefix: \cc{+ + a * b c * + * d e f g};
+  Postfix: \cc{a b c * + d e * f + g * +}.
+
+\item \textbf{MP~10 rightmost operator:} Picking the rightmost lowest-precedence operator
+  forces the prefix on the left into the left subtree so it evaluates first:
+  \cc{100/2/5} becomes \cc{(100/2)/5 = 10}. Picking the leftmost operator groups
+  \cc{100/(2/5)} causing division by zero (and \cc{48/6/2 -> 48/(6/2) = 16} instead of $4$).
+
+\item \textbf{Use of \cc{long}:} Intermediate results exceed 32-bit \cc{int} while
+  \cc{double} prints large values in scientific notation (\cc{2.14748e+09}) instead of
+  exact integer digits.
+
+\item \textbf{BST invariant and inorder:} Left subtree keys $< v.\mathrm{item} <$ right
+  subtree keys. Inorder visits $L$, then $v$, then $R$, emitting keys in strictly
+  ascending order by induction.
+
+\item \textbf{Successor and predecessor:} For \cc{successor(n)}: if \cc{n->right != NULL},
+  take $\min(\cc{n->right})$; else walk up \cc{parent} while \cc{n == p->right}. For
+  \cc{predecessor(n)}: if \cc{n->left != NULL}, take $\max(\cc{n->left})$; else walk up
+  \cc{parent} while \cc{n == p->left}.
+
+\item \textbf{MP~11 \cc{ancestor(a, a)}:} Returns \cc{false}, because ancestor/descendant
+  queries in MP~11 are \emph{proper} (a node is not an ancestor of itself).
+
+\item \textbf{Three-case BST delete:} Case~1 (leaf): unlink from parent and \cc{delete}.
+  Case~2 (one child): bypass node to its single child, updating \cc{child->parent} (or
+  \cc{root}). Case~3 (two children): copy inorder successor \cc{succ = min(z->right)}
+  into \cc{z}; since \cc{succ} is leftmost in \cc{z->right}, \cc{succ->left == NULL},
+  so deleting \cc{succ} has at most one child (Case~1 or Case~2).
+
+\item \textbf{Destructor segfault causes:} (1) Deleting node $z$ without setting its
+  parent's child pointer to \cc{NULL} (use-after-free in \cc{\~BST()}); (2) deleting
+  \cc{root} without updating \cc{root}; (3) in Case~2, forgetting \cc{child->parent =
+  z->parent}; or in Case~3, deleting a successor that had a right child without
+  promoting \cc{succ->right}.
+
+\item \textbf{$O(1)$-space iterative \cc{\~BST()}:} Descend left while nulling
+  \cc{cur->left = NULL}, else descend right while nulling \cc{cur->right = NULL}; when
+  both children are \cc{NULL}, save \cc{p = cur->parent}, \cc{delete cur}, and set
+  \cc{cur = p}. Each node is visited at most 3 times in $\Theta(n)$ time and $O(1)$
+  extra space.
+
+\item \textbf{Skewed BST worst case:} Inserting keys sorted (e.g.,
+  \cc{10, 20, 30, 40, 50, 60, 70}) builds a chain of height $n - 1$, making search,
+  insert, and remove cost $\Theta(n)$.
+
+\item \textbf{Single-pass \cc{insertUnique}:} Avoids two root-to-leaf traversals, halving
+  node comparisons (constant factor $2\times$ faster), though asymptotic cost remains
+  $O(h)$.
+
+\item \textbf{Augmented \cc{subtreeSize}:} Let $L = \cc{sz(cur->left)}$. If $k = L + 1$,
+  return \cc{cur->item}; if $k \le L$, descend left; else set $k \gets k - (L + 1)$ and
+  descend right, running in $O(h)$ time.
+
+\item \textbf{AVL balance convention:} Legal balance factors $\mathrm{bf} = h_R - h_L$ are
+  $\{-1, 0, +1\}$. $\mathrm{bf}(n) = -2$ triggers LL ($\mathrm{bf}(L) \le 0$) or LR
+  ($\mathrm{bf}(L) = +1$); $\mathrm{bf}(n) = +2$ triggers RR ($\mathrm{bf}(R) \ge 0$) or
+  RL ($\mathrm{bf}(R) = -1$).
+
+\item \textbf{Fibonacci AVL lower bound:} $N(0)=1, N(1)=2, N(2)=4, N(3)=7, N(4)=12$.
+  Since $N(h) = F_{h+3} - 1 \ge \phi^h$, $h < 1.44\,\log_2(n + 2) = O(\log n)$.
+
+\item \textbf{\cc{leftRotate(n)} order preservation:} $r = n.\mathrm{right}$ becomes
+  subtree root, $n$ becomes $r.\mathrm{left}$, and $B = r.\mathrm{left}$ moves to
+  $n.\mathrm{right}$. Inorder remains $A < n < B < r < C$.
+
+\item \textbf{Height update order:} Update the moved-down old root ($n$) \emph{first},
+  then the promoted new root ($r$ or $l$), because the new root's height depends on $n$'s
+  updated height.
+
+\item \textbf{AVL insert vs.\ delete:} Insert adds height to one path and a single/double
+  rotation restores the subtree's original height, stopping propagation. Deletion can
+  shrink a subtree's height by $1$, potentially creating new $\pm 2$ imbalances all the
+  way up to \cc{root}.
+
+\item \textbf{Missing key in Splay Tree:} \cc{access(x)} splays the \emph{last non-null
+  node visited} just before falling off to \cc{NULL}.
+
+\item \textbf{Zig-Zig order:} Rotating grandparent $g$ before parent $p$ halves path
+  depths along the access spine, yielding $O(\log n)$ amortized time; naive
+  move-to-root flips long paths without shortening them, giving $\Omega(n)$ amortized cost.
+
+\item \textbf{Splay \cc{join} and \cc{split}:} \cc{join(T1, T2)} requires all keys in
+  $T_1$ be smaller than all keys in $T_2$; splay $\max(T_1)$ to root (no right child)
+  and attach $T_2$. \cc{split(x)} calls \cc{access(x)} and breaks the root link at $x$.
+
+\item \textbf{Two heap invariants:} (1) Heap-order ($A[p] \le A[c]$ for Min-Heap);
+  (2) Complete binary tree. A root $5$ with only a right child $10$ satisfies order yet
+  breaks completeness.
+
+\item \textbf{Five completeness rules:} Filled left-to-right; leaves only at depths $d$
+  and $d-1$; depth-$d$ leaves sit left of depth-$(d-1)$ leaves; at most one 1-child node
+  (and its child is a left child); that sole child is the rightmost leaf at depth $d$.
+
+\item \textbf{Heap index math:} 1-indexed: parent $i/2$, left $2i$, right $2i+1$, last
+  internal $\lfloor \cc{size}/2 \rfloor$. 0-indexed: parent $(i-1)/2$, left $2i+1$, right
+  $2i+2$, last internal $\lfloor n/2 \rfloor - 1$.
+
+\item \textbf{Hole-shift optimization:} Saves $x$ once in a temporary and shifts one key
+  per level ($1$ write/level instead of $3$ writes/level for \cc{swap}), writing $x$ once
+  at completion.
+
+\item \textbf{Floyd \cc{buildHeap} $O(n)$:} Most nodes are near the bottom with tiny
+  sift-down heights ($\sum h/2^{h+1}$ converges to $1$), whereas $n$ calls to \cc{insert}
+  lift $n/2$ leaves up to $O(\log n)$ levels ($O(n \log n)$).
+
+\item \textbf{\cc{deleteAt} moving up:} In $[X, 1, 20, 2, 30, 40, 3, 4]$, deleting index
+  $4$ (\cc{30}) replaces it with last leaf \cc{4}; since $4 < \cc{items[2]} = 20$, it
+  must percolate \emph{up}.
+
+\item \textbf{Extrema in Min-Heap:} Second smallest sits at \cc{items[2]} or
+  \cc{items[3]} ($O(1)$). Maximum sits in the leaves (\cc{size/2 + 1 .. size}), requiring
+  $\Theta(n)$ scan in the worst case.
+
+\item \textbf{Heapsort heap sense:} Each extraction moves the root to the shrinking back
+  of the array: extracting repeated maxima (Max-Heap) fills the tail ascendingly;
+  extracting repeated minima (Min-Heap) fills the tail descendingly.
+
+\item \textbf{Two-heap running median:} \cc{MaxHeap lower} holds the smaller half,
+  \cc{MinHeap upper} holds the larger half, maintaining $|\cc{lower}| \in \{|\cc{upper}|,
+  |\cc{upper}| + 1\}$ in $O(\log n)$ per push; median is \cc{lower.getMax()} (odd) or
+  $(\cc{lower.getMax()} + \cc{upper.getMin()}) / 2.0$ (even) in $O(1)$.
+
+\item \textbf{Negative modulo in C:} \cc{-8 \% 11 == -8}, causing negative array access;
+  \cc{((x \% m) + m) \% m} always normalizes into $[0, m - 1]$.
+
+\item \textbf{Birthday Paradox:} With $365$ uniform buckets, just $23$ keys give $> 50\%$
+  chance of at least one collision, so collision resolution is mandatory even at tiny
+  load factors.
+
+\item \textbf{Load factor $\alpha = n/m$:} In linear probing, all keys reside inside the
+  table so $\alpha \le 1$ ($n \le m$) and probe lengths spike steeply past $\alpha > 0.7$.
+  In separate chaining, $\alpha$ equals average chain length and $\alpha$ may exceed $1$.
+
+\item \textbf{Clustering types:} Linear probing forms contiguous occupied blocks
+  (\emph{primary clustering}). Quadratic probing avoids contiguous blocks yet keys with
+  identical $h_1(x)$ follow the exact same probe sequence (\emph{secondary clustering}).
+  Double hashing computes a key-dependent step $h_2(x)$, breaking both.
+
+\item \textbf{Tombstones vs.\ backward-shift:} Marking erased cells \cc{EMPTY} truncates
+  probe chains prematurely. Tombstones (\cc{DELETED}) bridge searches until rehash;
+  backward-shift closes holes cleanly without tombstones by shifting displaced keys
+  back.
+
+\item \textbf{Backward-shift cyclic rule:} When considering moving $k = \cc{keys[c]}$
+  at index $c$ into hole $h$, compute cyclic distances from $k$'s home slot $\mathrm{home}
+  = h(k)$: move iff $(h - \mathrm{home} + m) \bmod m < (c - \mathrm{home} + m) \bmod m$.
+
+\item \textbf{Chaining bucket comparison:} Average search is $O(1 + \alpha)$ (LL) vs.\
+  $O(1 + \log \alpha)$ (BST/AVL). When all $n$ keys collide into one bucket, LL is
+  $O(n)$, unbalanced BST degrades to $O(n)$ if keys arrive sorted, and AVL guarantees
+  $O(\log n)$ worst case.
+
+\item \textbf{Zero-alloc \cc{rehash()}:} Re-linking existing \cc{Node*} pointers directly
+  avoids heap allocator overhead (\cc{new}/\cc{delete}) and calling \cc{insert()}; prime
+  sizing $\ge 2m$ reduces modular collisions on patterned keys.
+
+\item \textbf{$k$ smallest unique complexity:} (a) Unsorted List $O(n^2)$ or $O(nk)$ if
+  deduped; (b) Sorted Array $O(n \log n)$ sort + $O(k)$ scan; (c) Unbalanced BST avg
+  $O(n \log n)$, worst $O(n^2)$ skewed; (d) AVL $O(n \log n)$ worst; (e) HashTable +
+  Min-Heap $O(n + n \log n)$ / $O(n \log k)$ expected.
+
+\item \textbf{O(1) \cc{RandomizedSet}:} Dynamic array supports $O(1)$ \cc{getRandom()},
+  while \cc{HashMap} maps key $\to$ array index. Deletion swaps the target with the last
+  element \cc{arr[sz-1]}, updates the moved element's index in \cc{HashMap}, and shrinks
+  \cc{sz--} in $O(1)$ expected time.
+\end{questions}

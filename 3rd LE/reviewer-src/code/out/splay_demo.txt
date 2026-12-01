@@ -1,0 +1,4 @@
+After join(t1, t2): root=30 size=7 pre: 30 25 20 10 45 40 35 
+After insert(33): root=33 pre: 33 30 25 20 10 35 40 45 
+After remove(35): root=33 size=7 pre: 33 30 25 20 10 40 45 
+After split(25): L(size=3,root=25) R(size=4,root=30)
